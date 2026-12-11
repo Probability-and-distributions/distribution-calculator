@@ -1,0 +1,12 @@
+# Cada equipo de GitHub necesita permiso de escritura explícito en el
+# repositorio. GitHub aplica la última regla que coincide, así que las
+# carpetas de equipo ganan sobre la regla general.
+
+# Por defecto, todo lo aprueba el comité de integración
+*                                          @Probability-and-distributions/comite
+
+# Cada equipo aprueba solo su distribución
+/packages/distributions/src/uniform/       @Probability-and-distributions/team-uniform
+/packages/distributions/src/normal/        @Probability-and-distributions/team-normal
+/packages/distributions/src/exponential/   @Probability-and-distributions/team-exponential
+/packages/distributions/src/gamma/         @Probability-and-distributions/team-gamma
