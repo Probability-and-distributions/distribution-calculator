@@ -1,0 +1,18 @@
+pre-commit:
+  commands:
+    biome:
+      glob: "*.{js,mjs,ts,tsx,json}"
+      run: pnpm exec biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+
+commit-msg:
+  commands:
+    formato:
+      run: node scripts/check-commit-msg.mjs {1}
+
+pre-push:
+  commands:
+    typecheck:
+      run: pnpm typecheck
+    test:
+      run: pnpm test
