@@ -1,37 +1,44 @@
 # Guía para contribuir
-
-<!-- docs/arquitectura.md enlaza a #5-mapa-de-carpetas-y-dueños. Si cambias el título de la sección 5, actualiza ese enlace. -->
-
 Esta guía explica cómo trabajar en distribution-calculator: cómo instalar el proyecto, dónde escribe cada quien y cómo entra un cambio a `main`. Está escrita para los cuatro equipos y el comité de integración. Si solo quieres conocer el proyecto, empieza por el [README](README.md).
 
 No enseña Git ni TypeScript. Los términos propios de este flujo de trabajo, como squash o lockfile, están en el [glosario](#14-glosario).
 
-Esta guía describe el repositorio al terminar la fase 0. Hasta entonces faltan los archivos de configuración y las carpetas `apps` y `packages`.
+Esta guía describe el repositorio ya configurado. Mientras el comité termina esa configuración, faltan los archivos de configuración y las carpetas `apps` y `packages`.
 
 Si quieres entender por qué el proyecto está armado así, lee [docs/arquitectura.md](docs/arquitectura.md) y las decisiones en [docs/adr](docs/adr/README.md).
 
 ## Contenido
 
-1. [Antes de empezar](#1-antes-de-empezar)
-2. [Requisitos](#2-requisitos)
-3. [Instalación](#3-instalación)
-4. [Comandos](#4-comandos)
-5. [Mapa de carpetas y dueños](#5-mapa-de-carpetas-y-dueños)
-6. [Flujo de trabajo de un equipo](#6-flujo-de-trabajo-de-un-equipo)
-7. [Ramas](#7-ramas)
-8. [Commits](#8-commits)
-9. [Hooks](#9-hooks)
-10. [Pull requests y revisión](#10-pull-requests-y-revisión)
-11. [Definición de terminado](#11-definición-de-terminado)
-12. [A quién preguntar y dónde](#12-a-quién-preguntar-y-dónde)
-13. [Errores comunes](#13-errores-comunes)
-14. [Glosario](#14-glosario)
+- [Guía para contribuir](#guía-para-contribuir)
+  - [Contenido](#contenido)
+  - [1. Antes de empezar](#1-antes-de-empezar)
+  - [2. Requisitos](#2-requisitos)
+    - [Windows](#windows)
+  - [3. Instalación](#3-instalación)
+  - [4. Comandos](#4-comandos)
+  - [5. Mapa de carpetas y dueños](#5-mapa-de-carpetas-y-dueños)
+    - [Lo que tu equipo no toca](#lo-que-tu-equipo-no-toca)
+  - [6. Flujo de trabajo de un equipo](#6-flujo-de-trabajo-de-un-equipo)
+  - [7. Ramas](#7-ramas)
+  - [8. Commits](#8-commits)
+  - [9. Hooks](#9-hooks)
+  - [10. Pull requests y revisión](#10-pull-requests-y-revisión)
+    - [Abrir el pull request](#abrir-el-pull-request)
+    - [Quién revisa](#quién-revisa)
+    - [Cómo revisar](#cómo-revisar)
+    - [Debes poder explicar tu código](#debes-poder-explicar-tu-código)
+    - [Integrar](#integrar)
+    - [Ajustes de GitHub que debe dejar el comité](#ajustes-de-github-que-debe-dejar-el-comité)
+  - [11. Definición de terminado](#11-definición-de-terminado)
+  - [12. A quién preguntar y dónde](#12-a-quién-preguntar-y-dónde)
+  - [13. Errores comunes](#13-errores-comunes)
+  - [14. Glosario](#14-glosario)
 
 ## 1. Antes de empezar
 
-El trabajo tiene una puerta dura: ningún equipo empieza sus fórmulas hasta que la fase 0 deja `main` con CI en verde. CI es la revisión automática que GitHub corre en cada pull request. La fase 0 la hace el comité. Deja listos la configuración, las carpetas, las reglas de GitHub de la sección 10 y la dependencia que necesita el equipo Normal.
+El trabajo tiene una puerta dura: ningún equipo empieza sus fórmulas hasta que el comité deja `main` con CI en verde. CI es la revisión automática que GitHub corre en cada pull request. Antes de eso, el comité deja listos la configuración, las carpetas, las reglas de GitHub de la sección 10 y la dependencia que necesita el equipo Normal.
 
-Cuando la fase 0 termine, tu carpeta ya traerá un archivo `<id>.ts` con parámetros, media y varianza reales. La densidad y la función acumulada devolverán 0 hasta que tu equipo las escriba. El archivo `<id>.test.ts` no existe todavía. Tu equipo lo crea y es lo primero que escribe.
+Cuando el comité termine, tu carpeta ya traerá un archivo `<id>.ts` con parámetros, media y varianza reales. La densidad y la función acumulada devolverán 0 hasta que tu equipo las escriba. El archivo `<id>.test.ts` no existe todavía. Tu equipo lo crea y es lo primero que escribe.
 
 ## 2. Requisitos
 
@@ -89,7 +96,7 @@ Todos se corren desde la raíz del repositorio.
 
 ## 5. Mapa de carpetas y dueños
 
-Cada carpeta tiene un dueño en [.github/CODEOWNERS](.github/CODEOWNERS). Cuando un pull request toca una carpeta, GitHub pide la revisión de su dueño. Con los ajustes que deja la fase 0, esa aprobación es obligatoria para integrar.
+Cada carpeta tiene un dueño en [.github/CODEOWNERS](.github/CODEOWNERS). Cuando un pull request toca una carpeta, GitHub pide la revisión de su dueño. Con los ajustes de GitHub de la sección 10, esa aprobación es obligatoria para integrar.
 
 | Carpeta | Dueño | Qué contiene |
 |---|---|---|
@@ -109,7 +116,7 @@ Cada carpeta tiene un dueño en [.github/CODEOWNERS](.github/CODEOWNERS). Cuando
 - `packages/distributions/src/index.ts`. Tu distribución ya está registrada.
 - Las carpetas de los otros tres equipos.
 - `apps/api` y `apps/web`. Tu distribución aparece en la API y en el front sin que escribas nada ahí.
-- Los archivos `package.json`, `biome.json`, `tsconfig.base.json`, `lefthook.yml` y la carpeta `.github`. La dependencia que necesita el equipo Normal la deja instalada la fase 0. Si necesitas otra, pídela al comité en tu pull request y explica para qué.
+- Los archivos `package.json`, `biome.json`, `tsconfig.base.json`, `lefthook.yml` y la carpeta `.github`. La dependencia que necesita el equipo Normal la deja instalada el comité. Si necesitas otra, pídela al comité en tu pull request y explica para qué.
 
 Estas reglas existen para que cuatro equipos trabajen en paralelo sin conflictos de merge. Si un equipo toca otra carpeta, CODEOWNERS pide la aprobación de ese otro dueño y el pull request se atasca.
 
@@ -131,7 +138,7 @@ Cada equipo toma una decisión propia y tiene un punto de atención:
 | Equipo | Decisión propia | Atención |
 |---|---|---|
 | Uniforme | `plotRange` un poco más ancho que [a, b] para que se vean los saltos | `a < b` cruza dos campos. Va en `.refine` con `path: ["b"]` |
-| Normal | `plotRange` de μ − 4σ a μ + 4σ | La función acumulada necesita erf. Usa `@stdlib/math-base-special-erf` 0.2.6, que deja instalado la fase 0 |
+| Normal | `plotRange` de μ − 4σ a μ + 4σ | La función acumulada necesita erf. Usa `@stdlib/math-base-special-erf` 0.2.6, que deja instalado el comité |
 | Exponencial | `plotRange` de 0 a unas 6 medias | λ es la tasa: la media es 1 / λ |
 | Gamma | `plotRange` de 0 a la media más 5 desviaciones | α es entero y θ es la escala, con θ = 1 / λ |
 
@@ -152,7 +159,7 @@ Formato: `<tipo>/<área>-<descripción-corta>`, todo en minúsculas y con guione
 | `fix/normal-cdf-colas` | `fix/Normal_CDF` | Mayúsculas y guion bajo |
 | `test/uniform-referencias` | `pruebas-juan` | El nombre de una persona no describe el cambio |
 
-Nadie sube directo a `main`. Con los ajustes de la fase 0, GitHub rechaza ese push, incluso a los administradores.
+Nadie sube directo a `main`. Con los ajustes de GitHub de la sección 10, GitHub rechaza ese push, incluso a los administradores.
 
 ## 8. Commits
 
@@ -227,7 +234,7 @@ Puedes usar inteligencia artificial, apuntes o ejemplos, pero solo subes código
 
 Cuando CI está en verde y están todas las aprobaciones, quien abrió el pull request lo integra con **Squash and merge** y borra la rama. Revisa que el mensaje final del squash conserve el formato de commit.
 
-### Ajustes de GitHub que deja la fase 0
+### Ajustes de GitHub que debe dejar el comité
 
 Esta tabla es para el comité. Sin estos ajustes, las reglas de esta guía no se cumplen solas. La protección de ramas y CODEOWNERS necesitan un repositorio público, como dice la [decisión sobre ramas y revisión](docs/adr/0009-ramas-y-revision.md).
 
@@ -255,7 +262,7 @@ Quien integra revisa que la lista esté completa. GitHub hace cumplir dos puntos
 | Duda sobre tu distribución o sus fórmulas | Tu equipo y después tu representante en el comité | Chat de tu equipo |
 | Algo que necesitas cambiar fuera de tu carpeta | Comité | Issue de tipo Tarea |
 | Un valor que no coincide con SciPy o con las tablas | Quien sea dueño de esa distribución | Issue de tipo Error de cálculo |
-| Duda sobre arquitectura, contrato o una decisión | Jesús Morales, líder de desarrollo | Issue de tipo Tarea, o el chat general |
+| Duda sobre arquitectura, contrato o una decisión | Jesús Morales | Issue de tipo Tarea, o el chat general |
 | La instalación no funciona | Tu representante en el comité | Chat general, con el error completo |
 
 **Pendiente:** el comité debe publicar el nombre y el enlace del chat general y de los chats de cada equipo, y quién representa a cada equipo en el comité.
