@@ -1,0 +1,56 @@
+name: Error de cálculo
+description: Un valor de la calculadora no coincide con SciPy o con las tablas del profesor.
+title: "fix(<id>): "
+labels: ["error de cálculo"]
+body:
+  - type: dropdown
+    id: distribucion
+    attributes:
+      label: Distribución
+      options:
+        - uniform
+        - normal
+        - exponential
+        - gamma
+    validations:
+      required: true
+  - type: input
+    id: parametros
+    attributes:
+      label: Parámetros y x
+      placeholder: "alpha = 3, theta = 0.5, x = 1.5"
+    validations:
+      required: true
+  - type: dropdown
+    id: cantidad
+    attributes:
+      label: Qué valor está mal
+      multiple: true
+      options:
+        - PDF
+        - CDF
+        - Media
+        - Varianza
+        - Desviación estándar
+        - Rango de la gráfica
+    validations:
+      required: true
+  - type: input
+    id: obtenido
+    attributes:
+      label: Valor que da la calculadora
+    validations:
+      required: true
+  - type: input
+    id: esperado
+    attributes:
+      label: Valor esperado y de dónde sale
+      placeholder: "0.5768099189, SciPy: stats.gamma(a=3, scale=0.5).cdf(1.5)"
+    validations:
+      required: true
+  - type: checkboxes
+    id: tasa
+    attributes:
+      label: Revisión previa
+      options:
+        - label: Revisé que lambda sea la tasa en la exponencial y que theta sea la escala en Gamma.

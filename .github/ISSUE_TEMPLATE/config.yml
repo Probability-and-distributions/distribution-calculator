@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Guía del equipo
+    url: https://github.com/Probability-and-distributions/distribution-calculator/blob/main/CONTRIBUTING.md
+    about: Antes de abrir un issue, revisa si la guía ya responde tu duda.

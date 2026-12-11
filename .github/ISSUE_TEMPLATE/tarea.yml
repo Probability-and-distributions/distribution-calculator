@@ -1,0 +1,35 @@
+name: Tarea
+description: Trabajo por hacer, o un cambio que necesitas fuera de tu carpeta.
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - uniform
+        - normal
+        - exponential
+        - gamma
+        - core
+        - api
+        - web
+        - docs o configuración
+    validations:
+      required: true
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué hay que hacer y por qué
+    validations:
+      required: true
+  - type: textarea
+    id: terminado
+    attributes:
+      label: Cómo sabremos que está terminado
+      placeholder: "La prueba X pasa, el endpoint Y responde Z..."
+    validations:
+      required: true
+  - type: input
+    id: quien
+    attributes:
+      label: Equipo o persona que la toma
