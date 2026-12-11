@@ -1,0 +1,8 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Lefthook trae un script de instalación propio. No hace falta porque el script
+# prepare de package.json ya instala los hooks, así que se bloquea.
+allowBuilds:
+  lefthook: false
