@@ -12,26 +12,20 @@ Choose a distribution, enter its parameters, and the calculator draws its densit
 
 Each row lists the parameters, the density, the mean and the variance.
 
-```math
-\begin{array}{|l|l|c|c|c|}
-\hline
-\text{Distribution} & \text{Parameters} & \text{Density} & \text{Mean} & \text{Variance} \\
-\hline
-\text{Uniform} & a<b & \dfrac{1}{b-a},\ a\le x\le b & \dfrac{a+b}{2} & \dfrac{(b-a)^2}{12} \\[10pt]
-\text{Normal} & \mu,\ \sigma>0 & \dfrac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(x-\mu)^2}{2\sigma^2}} & \mu & \sigma^2 \\[10pt]
-\text{Exponential} & \lambda>0\ \text{(rate)} & \lambda e^{-\lambda x},\ x\ge 0 & \dfrac{1}{\lambda} & \dfrac{1}{\lambda^2} \\[10pt]
-\text{Gamma} & \alpha\in\{1,2,\dots\},\ \theta>0\ \text{(scale)} & \dfrac{x^{\alpha-1}e^{-x/\theta}}{\Gamma(\alpha)\,\theta^{\alpha}},\ x\ge 0 & \alpha\theta & \alpha\theta^2 \\
-\hline
-\end{array}
-```
+| Distribution | Parameters | Density | Mean | Variance |
+| --- | --- | --- | --- | --- |
+| Uniform | a < b | $\dfrac{1}{b-a},\ a\le x\le b$ | $\dfrac{a+b}{2}$ | $\dfrac{(b-a)^2}{12}$ |
+| Normal | μ, σ > 0 | $\dfrac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(x-\mu)^2}{2\sigma^2}}$ | $\mu$ | $\sigma^2$ |
+| Exponential | λ > 0, rate | $\lambda e^{-\lambda x},\ x\ge 0$ | $\dfrac{1}{\lambda}$ | $\dfrac{1}{\lambda^2}$ |
+| Gamma | α whole number ≥ 1, θ > 0, scale | $\dfrac{x^{\alpha-1}e^{-x/\theta}}{\Gamma(\alpha)\,\theta^{\alpha}},\ x\ge 0$ | $\alpha\theta$ | $\alpha\theta^2$ |
 
 ### Interval probabilities
 
 The calculator answers questions such as P(X > 5) or P(40 < X < 70) from the cumulative distribution function F of each distribution.
 
-```math
+$$
 P(x_1 < X < x_2) = F(x_2) - F(x_1)
-```
+$$
 
 Leave a bound empty for a one-sided interval: P(X > x₁) = 1 − F(x₁) and P(X < x₂) = F(x₂).
 
@@ -79,28 +73,43 @@ Every choice is recorded as an Architecture Decision Record in [docs/adr](docs/a
 The repository holds two applications and two libraries. The applications run the calculator. The libraries hold the math and the code that all four distributions share.
 
 ```mermaid
-flowchart TB
-  user(["User in a browser"])
-
-  subgraph apps ["apps: deployable"]
-    web["<b>web</b><br/>React form and charts"]
-    api["<b>api</b><br/>Hono routes and OpenAPI docs"]
-  end
-
-  subgraph packages ["packages: libraries"]
-    dist["<b>distributions</b><br/>uniform, normal, exponential, gamma"]
-    core["<b>core</b><br/>point grid, statistics, errors, shared schemas"]
-  end
-
-  user --> web
-  web -- "HTTP /api/v1" --> api
-  api -- "calculates with" --> dist
-  api -- "uses" --> core
-  dist -- "uses" --> core
-  web -. "types and parameter schemas" .-> dist
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#f3f3f3','primaryBorderColor':'#8a8a8a','primaryTextColor':'#222222','lineColor':'#555555'}}}%%
+classDiagram
+  direction LR
+  class web {
+    Parameter form
+    Density and cumulative charts
+    Statistics panel
+  }
+  class api {
+    HTTP routes
+    Request validation
+    Documentation and server status
+    Response and error format
+  }
+  class distributions {
+    Parameters of each distribution
+    Parameter rules
+    Density and cumulative function
+    Mean and variance
+  }
+  class core {
+    Distribution interface
+    Grid of points
+    Result series
+    Statistics
+    Errors
+    Request and response schemas
+    Shared tests
+  }
+  api ..> distributions : uses the formulas
+  web ..> distributions : imports types and rules
+  web ..> api : requests the calculation over HTTP
+  api ..> core : uses
+  distributions ..> core : implements the interface
 ```
 
-Read the diagram from top to bottom. An arrow points from the code that needs something to the code that provides it. The dashed arrow is a code import of shared types and parameter schemas, not a network call.
+Each box is a piece of the system and lists what it does. A dotted arrow means the piece at the start uses the piece at the end. Only the arrow from web to api travels over the network. The others are code imports.
 
 | Folder | What it contains |
 | --- | --- |
