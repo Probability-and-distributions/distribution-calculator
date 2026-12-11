@@ -80,7 +80,7 @@ Todos los errores tienen la misma forma:
 | 500 | `CALCULATION_ERROR` | Una fórmula devolvió NaN o infinito |
 | 500 | `INTERNAL_ERROR` | Cualquier otra excepción |
 
-La API envía números completos y el front redondea a 4 decimales al mostrar. Este y otros dos cambios respecto a la primera propuesta del grupo deben aprobarse en clase antes de la fase 1.
+La API envía números completos y el front redondea a 4 decimales al mostrar. Este y otros dos cambios respecto a la primera propuesta del grupo deben aprobarse en clase antes de que los equipos empiecen a escribir sus fórmulas.
 
 ## Estructura de carpetas
 
