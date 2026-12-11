@@ -29,7 +29,7 @@ La segunda aprobación debe venir de otro equipo. Eso es un acuerdo del grupo y 
 
 **Malas.** El código queda visible para cualquiera. En un proyecto escolar sin secretos no es un problema.
 
-**Neutras.** Si el profesor pide repositorio privado, se solicita el beneficio de GitHub Education antes de la fase 0.
+**Neutras.** Si el profesor pide repositorio privado, se solicita el beneficio de GitHub Education antes de configurar la protección de ramas.
 
 ## Relacionadas
 

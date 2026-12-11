@@ -9,7 +9,7 @@
 
 En clase se resolvieron problemas de percentil con la distribución exponencial y con la normal. Un ejemplo es el tiempo de espera máximo en el 90% de los casos, cuando el promedio entre peticiones es de 0.5 segundos. En la normal, el profesor pidió el cálculo del percentil a un integrante del equipo. En la uniforme y en Gamma no se resolvió ningún problema de este tipo.
 
-El percentil p es el valor x que cumple P(X ≤ x) = p. Es la inversa de la función de distribución acumulada y se conoce como cuantil. La calculadora hoy no lo ofrece, y `docs/distribuciones.md` lo deja fuera de la primera fase.
+El percentil p es el valor x que cumple P(X ≤ x) = p. Es la inversa de la función de distribución acumulada y se conoce como cuantil. La calculadora hoy no lo ofrece, y `docs/distribuciones.md` lo deja fuera por ahora.
 
 ## Opciones
 
@@ -44,9 +44,9 @@ La batería `conformance` comprueba que la función acumulada evaluada en el cua
 
 **Buenas.** Las cuatro distribuciones responden igual y el front necesita un solo campo. Los problemas de percentil resueltos en clase se pueden comprobar en la calculadora.
 
-**Malas.** El equipo Gamma escribe una inversión que ningún problema de clase ha pedido. El equipo Normal depende de un paquete más, `@stdlib/math-base-special-erfinv`, que la fase 0 debe dejar instalado junto al de erf. El contrato crece un campo y se suma a los tres cambios que se votan en clase.
+**Malas.** El equipo Gamma escribe una inversión que ningún problema de clase ha pedido. El equipo Normal depende de un paquete más, `@stdlib/math-base-special-erfinv`, que debe instalarse junto al de erf antes de que el equipo empiece. El contrato crece un campo y se suma a los tres cambios que se votan en clase.
 
-**Neutras.** Al aceptar este registro se quita de `docs/distribuciones.md` la frase que deja fuera los percentiles. La probabilidad condicional sigue fuera de la primera fase. Si el profesor la pide, se registra aparte.
+**Neutras.** Al aceptar este registro se quita de `docs/distribuciones.md` la frase que deja fuera los percentiles. La probabilidad condicional sigue fuera de la calculadora. Si el profesor la pide, se registra aparte.
 
 ## Relacionadas
 
