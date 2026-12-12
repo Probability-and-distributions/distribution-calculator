@@ -5,7 +5,7 @@ import type { Distribution } from "./distribution.ts";
 
 type NoParams = Record<string, never>;
 
-// Uniforme en [0, 2] dibujada en [-1, 3] para que el rango incluya sus dos saltos.
+// Uniforme en [0, 2]. El rango incluye sus dos saltos.
 const valid: Distribution<NoParams> = {
   id: "fake-valid",
   name: "Válida",
@@ -18,8 +18,7 @@ const valid: Distribution<NoParams> = {
   defaultRange: () => ({ from: -1, to: 3 }),
 };
 
-// Cada falsa rompe una sola regla. Su cambio queda bajo la tolerancia o fuera de los puntos
-// que usan las otras dos.
+// Cada falsa rompe una sola regla.
 const negativePdf = { ...valid, pdf: (x: number) => (x < 0 ? -1e-6 : valid.pdf(x, {})) };
 const decreasingCdf = {
   ...valid,

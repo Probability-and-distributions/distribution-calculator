@@ -18,7 +18,6 @@ const gamma: Distribution<{ alpha: number; theta: number }> = {
 
 describe("stats", () => {
   it("devuelve media, varianza y stdDev como raíz de la varianza", () => {
-    // Valores del ejemplo de docs/api.md.
     expect(stats(gamma, { alpha: 3, theta: 0.5 })).toEqual({
       mean: 1.5,
       variance: 0.75,

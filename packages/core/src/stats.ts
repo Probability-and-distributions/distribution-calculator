@@ -7,7 +7,6 @@ export interface Stats {
   stdDev: number;
 }
 
-// Una varianza negativa daría NaN en la raíz, así que también es error de cálculo.
 export function stats<P>(dist: Distribution<P>, params: P): Stats {
   const mean = dist.mean(params);
   const variance = dist.variance(params);

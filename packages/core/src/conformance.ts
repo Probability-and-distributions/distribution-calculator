@@ -6,14 +6,12 @@ export type ConformanceRule =
   | "cdf-bounded-non-decreasing"
   | "pdf-integral-matches-cdf";
 
-// Tolerancias de docs/arquitectura.md, sección Pruebas. La monotonía usa tolerancia 0.
 const INTEGRAL_TOLERANCE = 0.005;
 const SAMPLE_POINTS = 1001;
 const INTEGRAL_STEPS = 10_000;
 const INTEGRAL_SEGMENTS = 4;
 
-// Trapecio compuesto. Con saltos en la pdf el error crece con el paso.
-// Con 10 000 pasos queda bajo 0.005.
+// 10 000 pasos dejan el error de un salto de la pdf bajo 0.005.
 function integrate(f: (x: number) => number, range: Range): number {
   const xs = linspace(range, INTEGRAL_STEPS + 1);
   const h = (range.to - range.from) / INTEGRAL_STEPS;
@@ -21,10 +19,10 @@ function integrate(f: (x: number) => number, range: Range): number {
   return sum * h;
 }
 
-/** Devuelve las reglas que rompe la distribución en su defaultRange. Vacía si cumple todo. */
+/** Reglas rotas en defaultRange. Vacía si cumple todo. */
 export function conformance<P>(dist: Distribution<P>, params: P): ConformanceRule[] {
   const range = dist.defaultRange(params);
-  // Con from igual a to las tres reglas pasarían sin probar nada.
+  // Con from igual a to las reglas pasarían sin probar nada.
   if (!(Number.isFinite(range.from) && Number.isFinite(range.to) && range.from < range.to)) {
     throw new RangeError(`${dist.id}: defaultRange debe cumplir from menor que to`);
   }
@@ -37,7 +35,7 @@ export function conformance<P>(dist: Distribution<P>, params: P): ConformanceRul
     broken.push("pdf-non-negative");
   }
 
-  // Toda comparación con NaN da false, así que una cdf NaN cuenta como falla.
+  // Con NaN toda comparación da false y cuenta como falla.
   const cdfs = xs.map(cdf);
   const cdfOk = cdfs.every((c, i) => {
     const previous = cdfs[i - 1];

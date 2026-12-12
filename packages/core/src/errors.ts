@@ -8,7 +8,7 @@ export const errorCodes = [
 
 export type ErrorCode = (typeof errorCodes)[number];
 
-// El mensaje va al registro del servidor. La API nunca lo muestra a quien llama.
+// Mensaje para el registro. La API no lo muestra.
 export class CalculationError extends Error {
   readonly code = "CALCULATION_ERROR" satisfies ErrorCode;
 

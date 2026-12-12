@@ -61,7 +61,6 @@ describe("evaluateRequestSchema", () => {
 });
 
 describe("evaluateResponseSchema", () => {
-  // Ejemplo de docs/api.md con probability del intervalo de 1 a 2.
   const response = {
     id: "gamma",
     params,

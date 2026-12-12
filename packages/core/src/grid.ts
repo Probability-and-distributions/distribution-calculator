@@ -7,7 +7,7 @@ export interface Point {
   cdf: number;
 }
 
-// Incluye los dos extremos. El último punto se fija en to para que el redondeo no lo mueva.
+// El último punto se fija en to para evitar el error de redondeo.
 export function linspace(range: Range, points: number): number[] {
   if (!Number.isInteger(points) || points < 2) {
     throw new RangeError("points debe ser un entero mayor o igual a 2");
@@ -18,7 +18,6 @@ export function linspace(range: Range, points: number): number[] {
   );
 }
 
-// Un NaN o un infinito se reporta. Nunca se cambia por cero.
 export function series<P>(dist: Distribution<P>, params: P, range: Range, points: number): Point[] {
   return linspace(range, points).map((x) => {
     const pdf = dist.pdf(x, params);

@@ -10,7 +10,6 @@ const xRangeSchema = z
   .object({ from: z.number(), to: z.number() })
   .refine((r) => r.from < r.to && Number.isFinite(r.to - r.from), "from debe ser menor que to");
 
-// Con los dos extremos, el contrato exige from menor que to.
 const intervalSchema = z
   .object({ from: z.number().optional(), to: z.number().optional() })
   .refine((i) => i.from !== undefined || i.to !== undefined, "interval necesita from o to")
@@ -19,7 +18,7 @@ const intervalSchema = z
     "from debe ser menor que to",
   );
 
-// Cada distribución valida params con su propio paramsSchema. Aquí solo se exige el objeto.
+// Cada distribución valida params con su paramsSchema.
 export const evaluateRequestSchema = z.object({
   params: z.record(z.string(), z.unknown()),
   points: z.number().int().min(2).max(MAX_POINTS).default(DEFAULT_POINTS),
@@ -41,11 +40,9 @@ export const distributionInfoSchema = z.object({
   name: z.string(),
   support: z.string(),
   maxPoints: z.number().int(),
-  /** JSON Schema generado desde el paramsSchema de la distribución. */
   parameters: z.record(z.string(), z.unknown()),
 });
 
-// docs/api.md no dice si details es obligatorio. Queda opcional.
 export const errorResponseSchema = z.object({
   error: z.object({
     code: z.enum(errorCodes),
