@@ -31,7 +31,7 @@ export function conformance<P>(dist: Distribution<P>, params: P): ConformanceRul
   const cdf = (x: number) => dist.cdf(x, params);
   const broken: ConformanceRule[] = [];
 
-  if (!xs.every((x) => Number.isFinite(pdf(x)) && pdf(x) >= 0)) {
+  if (!xs.map(pdf).every((p) => Number.isFinite(p) && p >= 0)) {
     broken.push("pdf-non-negative");
   }
 
