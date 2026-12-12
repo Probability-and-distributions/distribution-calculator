@@ -23,8 +23,8 @@ export function series<P>(dist: Distribution<P>, params: P, range: Range, points
   return linspace(range, points).map((x) => {
     const pdf = dist.pdf(x, params);
     const cdf = dist.cdf(x, params);
-    if (!Number.isFinite(pdf) || !Number.isFinite(cdf)) {
-      throw new CalculationError(`${dist.id}: pdf o cdf no es finita en x = ${x}`);
+    if (!Number.isFinite(x) || !Number.isFinite(pdf) || !Number.isFinite(cdf)) {
+      throw new CalculationError(`${dist.id}: x, pdf o cdf no es finita en x = ${x}`);
     }
     return { x, pdf, cdf };
   });

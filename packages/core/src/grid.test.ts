@@ -52,6 +52,11 @@ describe("series", () => {
     expect(() => series(broken, {}, { from: 0, to: 1 }, 10)).toThrow(CalculationError);
   });
 
+  it("lanza CalculationError si el ancho del rango no es finito", () => {
+    const constant = { ...uniform, pdf: () => 1, cdf: () => 0.5 };
+    expect(() => series(constant, {}, { from: -1e308, to: 1e308 }, 3)).toThrow(CalculationError);
+  });
+
   it.each([NaN, Infinity])("lanza CalculationError si la cdf da %s", (bad) => {
     const broken = { ...uniform, cdf: () => bad };
     expect(() => series(broken, {}, { from: 0, to: 1 }, 10)).toThrow(CalculationError);
