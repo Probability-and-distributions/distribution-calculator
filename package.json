@@ -10,7 +10,7 @@
     "dev": "pnpm -r --parallel --if-present run dev",
     "build": "pnpm -r --if-present run build",
     "typecheck": "pnpm -r --if-present run typecheck",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "check": "biome check . && pnpm typecheck && pnpm test",
     "prepare": "lefthook install"
   },
