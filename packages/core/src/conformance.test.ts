@@ -7,7 +7,7 @@ type NoParams = Record<string, never>;
 
 // Uniforme en [0, 2]. El rango incluye sus dos saltos.
 const valid: Distribution<NoParams> = {
-  id: "fake-valid",
+  id: "uniform",
   name: "Válida",
   support: "[0, 2]",
   paramsSchema: z.object({}).strict(),

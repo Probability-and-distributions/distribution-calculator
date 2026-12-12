@@ -28,7 +28,7 @@ describe("linspace", () => {
 });
 
 const uniform: Distribution<Record<string, never>> = {
-  id: "fake-uniform",
+  id: "uniform",
   name: "Uniforme falsa",
   support: "[0, 1]",
   paramsSchema: z.object({}).strict(),
@@ -40,6 +40,12 @@ const uniform: Distribution<Record<string, never>> = {
 };
 
 describe("series", () => {
+  it("el tipo Distribution solo acepta los cuatro ids del contrato", () => {
+    // @ts-expect-error "Gamma" no es un id del contrato.
+    const wrong: Distribution<Record<string, never>> = { ...uniform, id: "Gamma" };
+    expect(wrong.id).toBe("Gamma");
+  });
+
   it("devuelve exactamente points puntos con x, pdf y cdf", () => {
     const result = series(uniform, {}, { from: 0, to: 1 }, 200);
     expect(result).toHaveLength(200);

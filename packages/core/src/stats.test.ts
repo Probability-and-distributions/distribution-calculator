@@ -5,7 +5,7 @@ import { CalculationError } from "./errors.ts";
 import { stats } from "./stats.ts";
 
 const gamma: Distribution<{ alpha: number; theta: number }> = {
-  id: "fake-gamma",
+  id: "gamma",
   name: "Gamma falsa",
   support: "[0, ∞)",
   paramsSchema: z.object({ alpha: z.number(), theta: z.number() }),

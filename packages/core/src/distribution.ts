@@ -1,4 +1,5 @@
 import type { ZodType } from "zod";
+import type { DistributionId } from "./schemas.ts";
 
 export interface Range {
   from: number;
@@ -6,7 +7,7 @@ export interface Range {
 }
 
 export interface Distribution<P = unknown> {
-  id: string;
+  id: DistributionId;
   name: string;
   support: string;
   paramsSchema: ZodType<P>;
