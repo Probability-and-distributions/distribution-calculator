@@ -1,5 +1,5 @@
-import type { Distribution, Range } from "./distribution.js";
-import { CalculationError } from "./errors.js";
+import type { Distribution, Range } from "./distribution.ts";
+import { CalculationError } from "./errors.ts";
 
 export interface Point {
   x: number;

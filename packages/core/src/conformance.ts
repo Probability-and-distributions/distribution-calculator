@@ -1,5 +1,5 @@
-import type { Distribution, Range } from "./distribution.js";
-import { linspace } from "./grid.js";
+import type { Distribution, Range } from "./distribution.ts";
+import { linspace } from "./grid.ts";
 
 export type ConformanceRule =
   | "pdf-non-negative"

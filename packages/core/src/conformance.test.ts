@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { conformance } from "./conformance.js";
-import type { Distribution } from "./distribution.js";
+import { conformance } from "./conformance.ts";
+import type { Distribution } from "./distribution.ts";
 
 type NoParams = Record<string, never>;
 

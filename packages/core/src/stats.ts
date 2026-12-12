@@ -1,5 +1,5 @@
-import type { Distribution } from "./distribution.js";
-import { CalculationError } from "./errors.js";
+import type { Distribution } from "./distribution.ts";
+import { CalculationError } from "./errors.ts";
 
 export interface Stats {
   mean: number;

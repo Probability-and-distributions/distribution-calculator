@@ -5,7 +5,7 @@ import {
   errorResponseSchema,
   evaluateRequestSchema,
   evaluateResponseSchema,
-} from "./schemas.js";
+} from "./schemas.ts";
 
 const params = { alpha: 3, theta: 0.5 };
 

@@ -1,7 +1,7 @@
-export { type ConformanceRule, conformance } from "./conformance.js";
-export type { Distribution, Range } from "./distribution.js";
-export { CalculationError, type ErrorCode, errorCodes } from "./errors.js";
-export { linspace, type Point, series } from "./grid.js";
+export { type ConformanceRule, conformance } from "./conformance.ts";
+export type { Distribution, Range } from "./distribution.ts";
+export { CalculationError, type ErrorCode, errorCodes } from "./errors.ts";
+export { linspace, type Point, series } from "./grid.ts";
 export {
   DEFAULT_POINTS,
   type DistributionId,
@@ -15,5 +15,5 @@ export {
   evaluateRequestSchema,
   evaluateResponseSchema,
   MAX_POINTS,
-} from "./schemas.js";
-export { type Stats, stats } from "./stats.js";
+} from "./schemas.ts";
+export { type Stats, stats } from "./stats.ts";

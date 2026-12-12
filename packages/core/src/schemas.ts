@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { errorCodes } from "./errors.js";
+import { errorCodes } from "./errors.ts";
 
 export const MAX_POINTS = 1000;
 export const DEFAULT_POINTS = 200;

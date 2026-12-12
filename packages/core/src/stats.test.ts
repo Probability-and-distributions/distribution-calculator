@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import type { Distribution } from "./distribution.js";
-import { CalculationError } from "./errors.js";
-import { stats } from "./stats.js";
+import type { Distribution } from "./distribution.ts";
+import { CalculationError } from "./errors.ts";
+import { stats } from "./stats.ts";
 
 const gamma: Distribution<{ alpha: number; theta: number }> = {
   id: "fake-gamma",

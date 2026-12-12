@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import type { Distribution } from "./distribution.js";
-import { CalculationError } from "./errors.js";
-import { linspace, series } from "./grid.js";
+import type { Distribution } from "./distribution.ts";
+import { CalculationError } from "./errors.ts";
+import { linspace, series } from "./grid.ts";
 
 describe("linspace", () => {
   it("devuelve exactamente los puntos pedidos", () => {
