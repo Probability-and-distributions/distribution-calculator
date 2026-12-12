@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { linspace } from "./grid.js";
+import { z } from "zod";
+import type { Distribution } from "./distribution.js";
+import { CalculationError } from "./errors.js";
+import { linspace, series } from "./grid.js";
 
 describe("linspace", () => {
   it("devuelve exactamente los puntos pedidos", () => {
@@ -21,5 +24,36 @@ describe("linspace", () => {
   it("rechaza menos de dos puntos o una cantidad no entera", () => {
     expect(() => linspace({ from: 0, to: 1 }, 1)).toThrow(RangeError);
     expect(() => linspace({ from: 0, to: 1 }, 2.5)).toThrow(RangeError);
+  });
+});
+
+const uniform: Distribution<Record<string, never>> = {
+  id: "fake-uniform",
+  name: "Uniforme falsa",
+  support: "[0, 1]",
+  paramsSchema: z.object({}).strict(),
+  pdf: (x) => (x >= 0 && x <= 1 ? 1 : 0),
+  cdf: (x) => Math.min(1, Math.max(0, x)),
+  mean: () => 0.5,
+  variance: () => 1 / 12,
+  defaultRange: () => ({ from: 0, to: 1 }),
+};
+
+describe("series", () => {
+  it("devuelve exactamente points puntos con x, pdf y cdf", () => {
+    const result = series(uniform, {}, { from: 0, to: 1 }, 200);
+    expect(result).toHaveLength(200);
+    expect(result[0]).toEqual({ x: 0, pdf: 1, cdf: 0 });
+    expect(result.at(-1)).toEqual({ x: 1, pdf: 1, cdf: 1 });
+  });
+
+  it.each([NaN, Infinity, -Infinity])("lanza CalculationError si la pdf da %s", (bad) => {
+    const broken = { ...uniform, pdf: () => bad };
+    expect(() => series(broken, {}, { from: 0, to: 1 }, 10)).toThrow(CalculationError);
+  });
+
+  it.each([NaN, Infinity])("lanza CalculationError si la cdf da %s", (bad) => {
+    const broken = { ...uniform, cdf: () => bad };
+    expect(() => series(broken, {}, { from: 0, to: 1 }, 10)).toThrow(CalculationError);
   });
 });
