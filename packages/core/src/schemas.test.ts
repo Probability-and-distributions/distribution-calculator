@@ -46,6 +46,7 @@ describe("evaluateRequestSchema", () => {
   it.each([
     { from: 6, to: 0 },
     { from: 1, to: 1 },
+    { from: -1e308, to: 1e308 },
   ])("rechaza range %o", (range) => {
     expect(parse({ params, range }).success).toBe(false);
   });

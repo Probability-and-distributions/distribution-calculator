@@ -8,7 +8,7 @@ export const distributionIdSchema = z.enum(["uniform", "normal", "exponential", 
 
 const xRangeSchema = z
   .object({ from: z.number(), to: z.number() })
-  .refine((r) => r.from < r.to, "from debe ser menor que to");
+  .refine((r) => r.from < r.to && Number.isFinite(r.to - r.from), "from debe ser menor que to");
 
 // Con los dos extremos, el contrato exige from menor que to.
 const intervalSchema = z
