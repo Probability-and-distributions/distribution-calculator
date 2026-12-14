@@ -88,6 +88,7 @@ Calcula la densidad y la función de distribución acumulada en una lista de val
 | `points` | En el cuerpo | No | Cuántos valores de x se calculan. Va de 2 a 1000 y vale 200 si no se envía | `200` |
 | `range` | En el cuerpo | No | La parte del eje x que se dibuja, con `from` menor que `to`. Sin este campo, la distribución elige un rango que se vea bien | `{ "from": 0, "to": 6 }` |
 | `interval` | En el cuerpo | No | Un intervalo para calcular una probabilidad. Es opcional y se explica más abajo | `{ "from": 1, "to": 2 }` |
+| `percentile` | En el cuerpo | No | Un percentil entre 0 y 100, sin incluir los extremos. Solo la normal y la exponencial lo ofrecen. Se explica más abajo | `90` |
 
 No confundas `range` con `interval`. Uno no cambia al otro.
 
@@ -172,6 +173,7 @@ El ejemplo muestra solo 2 de los 200 puntos de `series` y escribe `x`, `pdf` y `
 | `range` | La parte del eje x que cubre la serie | `{ "from": 0, "to": 5.83 }` |
 | `series` | Una lista de puntos. Cada punto tiene `x`, la densidad en x `pdf` y la función de distribución acumulada en x `cdf` | `{ "x": 0, "pdf": 0, "cdf": 0 }` |
 | `probability` | Solo aparece si la petición trae `interval` | `0.4385731106295192` |
+| `percentileValue` | El valor x del percentil pedido. Solo aparece si la petición trae `percentile` | Sin ejemplo todavía |
 
 ### Probabilidad de un intervalo, opcional
 
@@ -189,6 +191,12 @@ Aquí x₁ es `from` y x₂ es `to`. Si se envían los dos, `from` debe ser meno
 
 Ejemplo: con `"interval": { "from": 1, "to": 2 }` la respuesta trae `"probability": 0.4385731106295192`. Es P(1 < X < 2) para la gamma de este ejemplo.
 
+### Percentil, opcional
+
+Con `percentile` en el cuerpo, la respuesta agrega el campo `percentileValue`. Es el valor x que cumple P(X ≤ x) = p, con p igual a `percentile` entre 100. Por ejemplo, `90` pide el valor que deja por debajo el 90% de los casos.
+
+Solo la normal y la exponencial ofrecen percentil. Con la uniforme o con la gamma, una petición con `percentile` responde 400 con `INVALID_REQUEST` y el detalle "Esta distribución no ofrece percentil.". La razón está en el [ADR 0011](adr/0011-percentil-de-cada-distribucion.md).
+
 ### Errores posibles
 
 Esta ruta puede responder con estos errores:
@@ -196,6 +204,7 @@ Esta ruta puede responder con estos errores:
 | Qué pasó | Código HTTP | `code` |
 | --- | --- | --- |
 | El cuerpo está mal armado: JSON mal formado, `points` fuera de 2 a 1000 o un `range` con `from` mayor que `to` | 400 | `INVALID_REQUEST` |
+| `percentile` no está entre 0 y 100, o la distribución no ofrece percentil | 400 | `INVALID_REQUEST` |
 | Los parámetros no cumplen su regla, por ejemplo `alpha` 2.5 en la gamma | 400 | `INVALID_PARAMS` |
 | El id no existe | 404 | `UNKNOWN_DISTRIBUTION` |
 | Falla el cálculo o ocurre otro fallo interno | 500 | `CALCULATION_ERROR` o `INTERNAL_ERROR` |
