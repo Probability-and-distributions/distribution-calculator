@@ -15,11 +15,13 @@ export const exponential: Distribution<ExponentialParams> = {
   id: "exponential",
   name: "Exponencial",
   support: "[0, ∞)",
+  description: "Distribución exponencial con tasa lambda.",
+  params: [{ name: "lambda", description: "Tasa", constraint: "lambda > 0" }],
   paramsSchema,
   // El equipo Exponencial escribe la densidad.
-  pdf: () => 0,
+  pdf: (x, { lambda }) => (x < 0 ? 0 : lambda * Math.exp(-lambda * x)),
   // El equipo Exponencial escribe la acumulada.
-  cdf: () => 0,
+  cdf: (x, { lambda }) => (x < 0 ? 0 : 1 - Math.exp(-lambda * x)),
   mean: ({ lambda }) => 1 / lambda,
   variance: ({ lambda }) => 1 / lambda ** 2,
   defaultRange: ({ lambda }) => ({ from: 0, to: 6 / lambda }),
