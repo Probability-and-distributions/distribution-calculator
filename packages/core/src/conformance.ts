@@ -4,12 +4,16 @@ import { linspace } from "./grid.ts";
 export type ConformanceRule =
   | "pdf-non-negative"
   | "cdf-bounded-non-decreasing"
-  | "pdf-integral-matches-cdf";
+  | "pdf-integral-matches-cdf"
+  | "quantile-inverts-cdf";
 
 const INTEGRAL_TOLERANCE = 0.005;
 const SAMPLE_POINTS = 1001;
 const INTEGRAL_STEPS = 10_000;
 const INTEGRAL_SEGMENTS = 4;
+const QUANTILE_TOLERANCE = 1e-9;
+// p de 0.01 a 0.99, sin los extremos que excluye el ADR 0011.
+const QUANTILE_PS = linspace({ from: 0.01, to: 0.99 }, 99);
 
 // 10 000 pasos dejan el error de un salto de la pdf bajo 0.005.
 function integrate(f: (x: number) => number, range: Range): number {
@@ -52,6 +56,21 @@ export function conformance<P>(dist: Distribution<P>, params: P): ConformanceRul
   );
   if (!integralOk) {
     broken.push("pdf-integral-matches-cdf");
+  }
+
+  const { quantile } = dist;
+  if (quantile) {
+    const qs = QUANTILE_PS.map((p) => quantile(p, params));
+    const quantileOk = QUANTILE_PS.every((p, i) => {
+      const q = qs[i] ?? Number.NaN;
+      const previous = qs[i - 1];
+      return (
+        Math.abs(cdf(q) - p) <= QUANTILE_TOLERANCE && (previous === undefined || q >= previous)
+      );
+    });
+    if (!quantileOk) {
+      broken.push("quantile-inverts-cdf");
+    }
   }
 
   return broken;
