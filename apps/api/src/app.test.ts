@@ -202,10 +202,12 @@ describe("probabilidad de un intervalo", () => {
     expect(evaluateResponseSchema.parse(body).probability).toBeCloseTo(expected, 12);
   });
 
+  it.todo("con la cdf real, gamma alpha 3 theta 0.5 e interval de 1 a 2 da 0.4385731106295192");
+
   it("responde 500 CALCULATION_ERROR si la acumulada del intervalo no es finita", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.spyOn(distributions.normal, "cdf").mockImplementation((x) => (x === 1.5 ? Number.NaN : 0));
-    const res = await evaluate("normal", { params: examples.normal, interval: { from: 1.5 } });
+    vi.spyOn(distributions.normal, "cdf").mockImplementation((x) => (x === 100 ? Number.NaN : 0));
+    const res = await evaluate("normal", { params: examples.normal, interval: { from: 100 } });
     expect(res.status).toBe(500);
     expect((await errorOf(res)).code).toBe("CALCULATION_ERROR");
   });
