@@ -39,6 +39,6 @@ Un cambio que el propio pull request ya explica no necesita registro.
 | [0008](0008-herramientas-de-calidad.md) | Herramientas de calidad | Propuesta | Pendiente |
 | [0009](0009-ramas-y-revision.md) | Ramas y revisión | Propuesta | Pendiente |
 | [0010](0010-tasa-y-escala.md) | Tasa para la exponencial y escala para Gamma | Propuesta | Pendiente |
-| [0011](0011-percentil-de-cada-distribucion.md) | Percentil de cada distribución | Propuesta | Pendiente |
+| [0011](0011-percentil-de-cada-distribucion.md) | Percentil de la normal y la exponencial | Aceptada | 14 de diciembre de 2026 |
 
 Referencias: [Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions), [MADR](https://adr.github.io/madr/) y [Architecture Decision Record, de Martin Fowler](https://martinfowler.com/bliki/ArchitectureDecisionRecord.html).
