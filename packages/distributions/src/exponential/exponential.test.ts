@@ -36,7 +36,7 @@ describe("Distribución Exponencial", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0]?.message).toBe("lambda es obligatorio");
+        expect(result.error.issues[0]?.message).toBe("lambda debe ser un número");
       }
     });
   });
