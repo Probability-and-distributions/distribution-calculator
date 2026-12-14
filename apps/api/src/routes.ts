@@ -1,4 +1,10 @@
-import { distributionIdSchema, distributionInfoSchema, errorResponseSchema } from "@calc/core";
+import {
+  distributionIdSchema,
+  distributionInfoSchema,
+  errorResponseSchema,
+  evaluateRequestSchema,
+  evaluateResponseSchema,
+} from "@calc/core";
 import { createRoute } from "@hono/zod-openapi";
 import { z } from "zod";
 
@@ -29,4 +35,19 @@ export const infoRoute = createRoute({
   path: "/api/v1/distributions/{id}",
   request: { params: idParams },
   responses: { 200: json("Una distribución", distributionInfoSchema), 404: unknownId },
+});
+
+export const evaluateRoute = createRoute({
+  method: "post",
+  path: "/api/v1/distributions/{id}/evaluate",
+  request: {
+    params: idParams,
+    body: { required: true, content: { "application/json": { schema: evaluateRequestSchema } } },
+  },
+  responses: {
+    200: json("Serie, estadísticas y, si se pide, una probabilidad", evaluateResponseSchema),
+    400: json("La petición o los parámetros no son válidos", errorResponseSchema),
+    404: unknownId,
+    500: json("Falló el cálculo o el servidor", errorResponseSchema),
+  },
 });

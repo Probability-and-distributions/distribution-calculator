@@ -1,6 +1,6 @@
-import { distributionInfoSchema, errorResponseSchema } from "@calc/core";
+import { distributionInfoSchema, errorResponseSchema, evaluateResponseSchema } from "@calc/core";
 import { distributions } from "@calc/distributions";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { app } from "./app.ts";
 
@@ -57,5 +57,122 @@ describe("GET /api/v1/distributions/{id}", () => {
       code: "UNKNOWN_DISTRIBUTION",
       message: "La distribución no existe.",
     });
+  });
+});
+
+const examples = {
+  uniform: { a: 2, b: 5 },
+  normal: { mu: 0, sigma: 1 },
+  exponential: { lambda: 0.5 },
+  gamma: { alpha: 3, theta: 0.5 },
+};
+
+function evaluate(id: string, body: unknown) {
+  return app.request(`/api/v1/distributions/${id}/evaluate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+}
+
+async function errorOf(res: Response) {
+  return errorResponseSchema.parse(await res.json()).error;
+}
+
+describe("POST /api/v1/distributions/{id}/evaluate", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each(ids)("evalúa %s con 200 puntos por defecto y cumple el esquema", async (id) => {
+    const res = await evaluate(id, { params: examples[id] });
+    expect(res.status).toBe(200);
+    const body = evaluateResponseSchema.parse(await res.json());
+    expect(body).toMatchObject({ id, params: examples[id] });
+    expect(body.series).toHaveLength(200);
+    expect(body).not.toHaveProperty("probability");
+  });
+
+  it("da las estadísticas y el rango del ejemplo de api.md", async () => {
+    const body = await (await evaluate("gamma", { params: examples.gamma, points: 200 })).json();
+    expect(body.stats).toEqual({ mean: 1.5, variance: 0.75, stdDev: 0.8660254037844386 });
+    expect(body.range).toEqual({ from: 0, to: 5.830127018922193 });
+  });
+
+  it("usa el range de la petición", async () => {
+    const body = await (
+      await evaluate("normal", { params: examples.normal, range: { from: -1, to: 1 } })
+    ).json();
+    expect(body.range).toEqual({ from: -1, to: 1 });
+    expect(body.series[0].x).toBe(-1);
+    expect(body.series.at(-1).x).toBe(1);
+  });
+
+  it.each([2, 1000])("acepta points %d", async (points) => {
+    const body = await (await evaluate("normal", { params: examples.normal, points })).json();
+    expect(body.series).toHaveLength(points);
+  });
+
+  it.each([
+    ["points 1", { points: 1 }],
+    ["points 1001", { points: 1001 }],
+    ["points 2.5", { points: 2.5 }],
+    ["range invertido", { range: { from: 2, to: 1 } }],
+    ["interval invertido", { interval: { from: 2, to: 1 } }],
+  ])("rechaza %s con 400 INVALID_REQUEST", async (_, extra) => {
+    const res = await evaluate("normal", { params: examples.normal, ...extra });
+    expect(res.status).toBe(400);
+    expect((await errorOf(res)).code).toBe("INVALID_REQUEST");
+  });
+
+  it("rechaza JSON mal formado con 400 INVALID_REQUEST", async () => {
+    const res = await evaluate("normal", "{ params: ");
+    expect(res.status).toBe(400);
+    expect((await errorOf(res)).code).toBe("INVALID_REQUEST");
+  });
+
+  it("rechaza alpha 2.5 y theta 0 con los details de api.md", async () => {
+    const res = await evaluate("gamma", { params: { alpha: 2.5, theta: 0 } });
+    expect(res.status).toBe(400);
+    expect(await errorOf(res)).toEqual({
+      code: "INVALID_PARAMS",
+      message: "Los parámetros no son válidos.",
+      details: [
+        { field: "params.alpha", message: "alpha debe ser un entero" },
+        { field: "params.theta", message: "theta debe ser mayor que 0" },
+      ],
+    });
+  });
+
+  it("responde 404 UNKNOWN_DISTRIBUTION con un id desconocido aunque el cuerpo sea inválido", async () => {
+    const res = await evaluate("beta", { points: 1 });
+    expect(res.status).toBe(404);
+    expect((await errorOf(res)).code).toBe("UNKNOWN_DISTRIBUTION");
+  });
+
+  it("responde 500 CALCULATION_ERROR si una pdf devuelve NaN, sin el detalle interno", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(distributions.normal, "pdf").mockReturnValue(Number.NaN);
+    const res = await evaluate("normal", { params: examples.normal });
+    const text = await res.text();
+    expect(res.status).toBe(500);
+    expect(JSON.parse(text).error.code).toBe("CALCULATION_ERROR");
+    expect(text).not.toContain("NaN");
+    expect(text).not.toContain("normal:");
+  });
+
+  it("responde 500 INTERNAL_ERROR si una distribución lanza otro error", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(distributions.normal, "mean").mockImplementation(() => {
+      throw new Error("detalle secreto");
+    });
+    const res = await evaluate("normal", { params: examples.normal });
+    expect(res.status).toBe(500);
+    expect((await errorOf(res)).code).toBe("INTERNAL_ERROR");
+  });
+
+  it.each(ids)("responde %s con 1000 puntos en menos de 500 ms", async (id) => {
+    const start = performance.now();
+    const res = await evaluate(id, { params: examples[id], points: 1000 });
+    expect(res.status).toBe(200);
+    expect(performance.now() - start).toBeLessThan(500);
   });
 });
