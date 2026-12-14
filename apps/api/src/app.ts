@@ -7,6 +7,7 @@ import {
   stats,
 } from "@calc/core";
 import { distributions } from "@calc/distributions";
+import { swaggerUI } from "@hono/swagger-ui";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { z } from "zod";
 import { defaultHook, errorJson, onError, toDetails } from "./errors.ts";
@@ -64,6 +65,11 @@ export const app = new OpenAPIHono({ defaultHook })
     if (!Number.isFinite(probability)) throw new CalculationError(`${id}: probabilidad no finita`);
     return c.json({ ...body, probability }, 200);
   })
+  .doc31("/openapi.json", {
+    openapi: "3.1.0",
+    info: { title: "Calculadora de distribuciones", version: "1" },
+  })
+  .get("/docs", swaggerUI({ url: "/openapi.json" }))
   .onError(onError);
 
 export type AppType = typeof app;

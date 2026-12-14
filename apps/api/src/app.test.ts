@@ -231,3 +231,26 @@ describe("parámetros finitos que dan resultados infinitos", () => {
     });
   });
 });
+
+describe("documentación", () => {
+  it("/openapi.json describe las rutas del contrato", async () => {
+    const res = await app.request("/openapi.json");
+    expect(res.status).toBe(200);
+    const doc = await res.json();
+    expect(Object.keys(doc.paths).sort()).toEqual([
+      "/api/v1/distributions",
+      "/api/v1/distributions/{id}",
+      "/api/v1/distributions/{id}/evaluate",
+      "/health",
+    ]);
+    const evaluatePath = doc.paths["/api/v1/distributions/{id}/evaluate"].post;
+    expect(evaluatePath.parameters[0].schema.enum).toEqual(ids);
+    expect(Object.keys(evaluatePath.responses).sort()).toEqual(["200", "400", "404", "500"]);
+  });
+
+  it("/docs responde 200 con HTML", async () => {
+    const res = await app.request("/docs");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("text/html");
+  });
+});
