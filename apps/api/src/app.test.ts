@@ -254,3 +254,20 @@ describe("documentación", () => {
     expect(res.headers.get("content-type")).toContain("text/html");
   });
 });
+
+describe("cuerpo incompleto", () => {
+  it("rechaza un cuerpo sin params con 400 INVALID_REQUEST", async () => {
+    const res = await evaluate("normal", { points: 10 });
+    expect(res.status).toBe(400);
+    expect((await errorOf(res)).details?.[0]?.field).toBe("params");
+  });
+
+  it("rechaza un cuerpo sin Content-Type JSON con 400 INVALID_REQUEST", async () => {
+    const res = await app.request("/api/v1/distributions/normal/evaluate", {
+      method: "POST",
+      body: "params",
+    });
+    expect(res.status).toBe(400);
+    expect((await errorOf(res)).code).toBe("INVALID_REQUEST");
+  });
+});
