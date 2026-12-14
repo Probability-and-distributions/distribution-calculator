@@ -15,8 +15,6 @@ export const exponential: Distribution<ExponentialParams> = {
   id: "exponential",
   name: "Exponencial",
   support: "[0, ∞)",
-  description: "Distribución exponencial con tasa lambda.",
-  params: [{ name: "lambda", description: "Tasa", constraint: "lambda > 0" }],
   paramsSchema,
   // El equipo Exponencial escribe la densidad.
   pdf: (x, { lambda }) => (x < 0 ? 0 : lambda * Math.exp(-lambda * x)),
