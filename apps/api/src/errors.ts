@@ -1,5 +1,6 @@
 import { CalculationError, type ErrorCode, type ErrorResponse } from "@calc/core";
-import type { Context } from "hono";
+import type { OpenAPIHonoOptions } from "@hono/zod-openapi";
+import type { Context, Env } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ZodError } from "zod";
 
@@ -28,7 +29,6 @@ export function toDetails(error: ZodError, prefix?: string): Details {
 }
 
 export function onError(err: Error, c: Context) {
-  // Hono lanza HTTPException con JSON mal formado o sin Content-Type JSON. El contrato pide 400.
   if (err instanceof HTTPException && err.status < 500) return errorJson(c, 400, "INVALID_REQUEST");
   console.error(err);
   return errorJson(
@@ -37,3 +37,10 @@ export function onError(err: Error, c: Context) {
     err instanceof CalculationError ? "CALCULATION_ERROR" : "INTERNAL_ERROR",
   );
 }
+
+// El validador respondería 400 con un id desconocido. El contrato pide 404.
+export const defaultHook: NonNullable<OpenAPIHonoOptions<Env>["defaultHook"]> = (result, c) => {
+  if (result.success) return;
+  if (result.target === "param") return errorJson(c, 404, "UNKNOWN_DISTRIBUTION");
+  return errorJson(c, 400, "INVALID_REQUEST", toDetails(result.error));
+};
