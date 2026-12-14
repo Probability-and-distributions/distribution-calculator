@@ -1,6 +1,7 @@
 import { conformance } from "@calc/core";
 import { describe, expect, it } from "vitest";
 import type { ZodType } from "zod";
+import { exponential } from "./exponential/exponential.ts";
 import { normal } from "./normal/normal.ts";
 import { uniform } from "./uniform/uniform.ts";
 
@@ -87,5 +88,38 @@ describe("normal", () => {
 
   it("pasa conformance", () => {
     expect(conformance(normal, params)).toEqual([]);
+  });
+});
+
+describe("exponential", () => {
+  const params = { lambda: 2 };
+
+  it("se identifica", () => {
+    expect(exponential.id).toBe("exponential");
+    expect(exponential.name).toBe("Exponencial");
+    expect(exponential.support).toBe("[0, ∞)");
+  });
+
+  it("acepta lambda positivo", () => {
+    expect(exponential.paramsSchema.parse(params)).toEqual(params);
+  });
+
+  it.each([0, -2])("rechaza lambda %d", (lambda) => {
+    expect(issuesOf(exponential.paramsSchema, { lambda })).toMatchObject([
+      { path: ["lambda"], message: "lambda debe ser mayor que 0" },
+    ]);
+  });
+
+  it("usa lambda como tasa", () => {
+    expect(exponential.mean(params)).toBe(0.5);
+    expect(exponential.variance(params)).toBe(0.25);
+  });
+
+  it("da un defaultRange de 0 a 6 medias", () => {
+    expect(exponential.defaultRange(params)).toEqual({ from: 0, to: 3 });
+  });
+
+  it("pasa conformance", () => {
+    expect(conformance(exponential, params)).toEqual([]);
   });
 });
