@@ -1,5 +1,5 @@
 {
-  "name": "@distribution-calculator/core",
+  "name": "@calc/core",
   "private": true,
   "type": "module",
   "exports": {
