@@ -52,7 +52,7 @@ curl http://localhost:3000/api/v1/distributions/gamma
     "type": "object",
     "required": ["alpha", "theta"],
     "properties": {
-      "alpha": { "type": "integer", "minimum": 1, "title": "α (forma)" },
+      "alpha": { "type": "integer", "minimum": 1, "maximum": 700, "title": "α (forma)" },
       "theta": { "type": "number", "exclusiveMinimum": 0, "title": "θ (escala)" }
     }
   }
@@ -132,7 +132,7 @@ Se usa con `{id}` igual a `gamma`. Ejemplo de `params`: `{ "alpha": 3, "theta": 
 
 | Parámetro | Qué es | Restricción |
 | --- | --- | --- |
-| `alpha` | La forma | Entero mayor o igual a 1 |
+| `alpha` | La forma | Entero entre 1 y 700 |
 | `theta` | La escala. La media es alpha por theta | Mayor que 0 |
 
 La escala de la gamma y la tasa de la exponencial son inversas: theta = 1 / lambda. Por eso la gamma con alpha 1 y theta 2 es la exponencial con lambda 0.5.
