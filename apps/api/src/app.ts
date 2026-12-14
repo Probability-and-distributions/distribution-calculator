@@ -33,7 +33,7 @@ export const app = new OpenAPIHono({ defaultHook })
   .openapi(evaluateRoute, (c) => {
     const { id } = c.req.valid("param");
     const { params, points, range, interval } = c.req.valid("json");
-    const dist: Distribution = distributions[id];
+    const dist: Distribution<Record<string, unknown>> = distributions[id];
     const parsed = dist.paramsSchema.safeParse(params);
     if (!parsed.success) {
       return errorJson(c, 400, "INVALID_PARAMS", toDetails(parsed.error, "params"));
@@ -53,7 +53,7 @@ export const app = new OpenAPIHono({ defaultHook })
     const r = range ?? fallback;
     const body = {
       id,
-      params,
+      params: p,
       stats: stats(dist, p),
       range: r,
       series: series(dist, p, r, points),

@@ -275,3 +275,10 @@ describe("cuerpo incompleto", () => {
     expect((await errorOf(res)).code).toBe("INVALID_REQUEST");
   });
 });
+
+describe("params en la respuesta", () => {
+  it("devuelve los parámetros enviados sin las claves que la distribución no conoce", async () => {
+    const body = await (await evaluate("normal", { params: { mu: 1, sigma: 2, pad: "x" } })).json();
+    expect(body.params).toEqual({ mu: 1, sigma: 2 });
+  });
+});
