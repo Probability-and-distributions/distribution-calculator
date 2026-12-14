@@ -1,0 +1,22 @@
+{
+  "name": "@calc/api",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/app.ts"
+  },
+  "scripts": {
+    "dev": "node --watch src/main.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@calc/core": "workspace:*",
+    "@calc/distributions": "workspace:*",
+    "@hono/node-server": "2.1.11",
+    "@hono/swagger-ui": "0.6.3",
+    "@hono/zod-openapi": "1.6.4",
+    "hono": "4.13.26",
+    "zod": "4.6.7"
+  }
+}
