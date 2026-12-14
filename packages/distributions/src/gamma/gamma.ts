@@ -7,6 +7,7 @@ const paramsSchema = z.object({
     .number({ error: "alpha debe ser un número" })
     .int({ error: "alpha debe ser un entero" })
     .min(1, { error: "alpha debe ser mayor o igual a 1" })
+    .max(700, { error: "alpha debe ser menor o igual a 700" })
     .meta({ title: "α (forma)" }),
   // theta es la escala, no la tasa. theta = 1 / lambda.
   theta: z

@@ -152,6 +152,13 @@ describe("gamma", () => {
     ]);
   });
 
+  it("acepta alpha 700 y rechaza 701", () => {
+    expect(gamma.paramsSchema.parse({ alpha: 700, theta: 1 })).toEqual({ alpha: 700, theta: 1 });
+    expect(issuesOf(gamma.paramsSchema, { alpha: 701, theta: 1 })).toMatchObject([
+      { path: ["alpha"], message: "alpha debe ser menor o igual a 700" },
+    ]);
+  });
+
   it("rechaza theta 0", () => {
     expect(issuesOf(gamma.paramsSchema, { alpha: 3, theta: 0 })).toMatchObject([
       { path: ["theta"], message: "theta debe ser mayor que 0" },
@@ -174,11 +181,11 @@ describe("gamma", () => {
     expect(gamma.defaultRange({ alpha: 4, theta: 1 })).toEqual({ from: 0, to: 14 });
   });
 
-  it("publica alpha entero con mínimo 1 y theta mayor que 0 en JSON Schema", () => {
+  it("publica alpha entero entre 1 y 700 y theta mayor que 0 en JSON Schema", () => {
     const schema = z.toJSONSchema(gamma.paramsSchema);
     expect(schema).toMatchObject({
       properties: {
-        alpha: { type: "integer", minimum: 1, title: "α (forma)" },
+        alpha: { type: "integer", minimum: 1, maximum: 700, title: "α (forma)" },
         theta: { type: "number", exclusiveMinimum: 0, title: "θ (escala)" },
       },
     });
