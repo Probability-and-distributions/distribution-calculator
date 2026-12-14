@@ -210,3 +210,24 @@ describe("probabilidad de un intervalo", () => {
     expect((await errorOf(res)).code).toBe("CALCULATION_ERROR");
   });
 });
+
+describe("parámetros finitos que dan resultados infinitos", () => {
+  it.each([
+    ["normal", { mu: 0, sigma: 1e200 }],
+    ["exponential", { lambda: 1e-320 }],
+    ["uniform", { a: -1e308, b: 1e308 }],
+  ])("%s con %j responde 400 INVALID_PARAMS", async (id, params) => {
+    const res = await evaluate(id, { params });
+    expect(res.status).toBe(400);
+    expect(await errorOf(res)).toEqual({
+      code: "INVALID_PARAMS",
+      message: "Los parámetros no son válidos.",
+      details: [
+        {
+          field: "params",
+          message: "Los parámetros dan una media, una varianza o un rango que no son finitos.",
+        },
+      ],
+    });
+  });
+});

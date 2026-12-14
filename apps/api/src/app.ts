@@ -15,6 +15,8 @@ import { evaluateRoute, healthRoute, infoRoute, listRoute } from "./routes.ts";
 // Los esquemas de core no traen mensajes propios para points. Zod los da en español.
 z.config(z.locales.es());
 
+const infiniteParams = "Los parámetros dan una media, una varianza o un rango que no son finitos.";
+
 const info = (d: Distribution): DistributionInfo => ({
   id: d.id,
   name: d.name,
@@ -36,7 +38,18 @@ export const app = new OpenAPIHono({ defaultHook })
       return errorJson(c, 400, "INVALID_PARAMS", toDetails(parsed.error, "params"));
     }
     const p = parsed.data;
-    const r = range ?? dist.defaultRange(p);
+    const fallback = dist.defaultRange(p);
+    const sizes = [
+      dist.mean(p),
+      dist.variance(p),
+      fallback.from,
+      fallback.to,
+      fallback.to - fallback.from,
+    ];
+    if (!sizes.every(Number.isFinite)) {
+      return errorJson(c, 400, "INVALID_PARAMS", [{ field: "params", message: infiniteParams }]);
+    }
+    const r = range ?? fallback;
     const body = {
       id,
       params,

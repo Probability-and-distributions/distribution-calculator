@@ -213,7 +213,7 @@ Toda respuesta trae un código HTTP, que es el número de estado. No es lo mismo
 | 200 | Salió bien | La petición es válida y se calculó | Leer el cuerpo de la respuesta |
 | 400 | La petición está mal | El JSON está mal formado, un campo está fuera de rango o un parámetro no cumple su regla | Corregir la petición con ayuda de `details` |
 | 404 | No existe lo pedido | El id no está entre los cuatro | Usar `uniform`, `normal`, `exponential` o `gamma` |
-| 500 | Falló el servidor | Una fórmula devolvió NaN o infinito, o hubo otra excepción | No depende de quien llama. Reportarlo con la petición que lo provocó |
+| 500 | Falló el servidor | Una fórmula devolvió NaN o infinito con parámetros válidos, o hubo otra excepción. Si los parámetros dan una media, una varianza o un rango infinitos, la respuesta es 400 con `INVALID_PARAMS` | No depende de quien llama. Reportarlo con la petición que lo provocó |
 
 Los errores 500 nunca muestran el detalle interno a quien llama a la API. El servidor lo guarda en su registro.
 
