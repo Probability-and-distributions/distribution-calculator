@@ -5,6 +5,9 @@ import { z } from "zod";
 import { defaultHook, errorJson, onError, toDetails } from "./errors.ts";
 import { evaluateRoute, healthRoute, infoRoute, listRoute } from "./routes.ts";
 
+// Los esquemas de core no traen mensajes propios para points. Zod los da en español.
+z.config(z.locales.es());
+
 const info = (d: Distribution): DistributionInfo => ({
   id: d.id,
   name: d.name,
@@ -28,7 +31,7 @@ export const app = new OpenAPIHono({ defaultHook })
     const p = parsed.data;
     const r = range ?? dist.defaultRange(p);
     return c.json(
-      { id, params: params, stats: stats(dist, p), range: r, series: series(dist, p, r, points) },
+      { id, params, stats: stats(dist, p), range: r, series: series(dist, p, r, points) },
       200,
     );
   })

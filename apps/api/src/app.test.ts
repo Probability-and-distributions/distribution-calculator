@@ -176,3 +176,15 @@ describe("POST /api/v1/distributions/{id}/evaluate", () => {
     expect(performance.now() - start).toBeLessThan(500);
   });
 });
+
+describe("mensajes de la petición en español", () => {
+  it.each([
+    [{ points: 1001 }, "points", "Demasiado grande: se esperaba que número fuera <=1000"],
+    [{ points: "x" }, "points", "Entrada inválida: se esperaba número, recibido texto"],
+    [{ range: { from: 2, to: 1 } }, "range", "from debe ser menor que to"],
+    [{ interval: {} }, "interval", "interval necesita from o to"],
+  ])("%j da su detalle en español", async (extra, field, message) => {
+    const res = await evaluate("normal", { params: examples.normal, ...extra });
+    expect((await errorOf(res)).details).toEqual([{ field, message }]);
+  });
+});
