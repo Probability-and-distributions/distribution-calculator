@@ -71,4 +71,20 @@ describe("conformance", () => {
     expect(conformance({ ...valid, pdf: () => Infinity }, {})).toContain("pdf-non-negative");
     expect(conformance({ ...valid, cdf: () => NaN }, {})).toContain("cdf-bounded-non-decreasing");
   });
+
+  describe("quantile", () => {
+    it("sin quantile no rompe ninguna regla", () => {
+      expect(valid.quantile).toBeUndefined();
+      expect(conformance(valid, {})).toEqual([]);
+    });
+
+    it("acepta un quantile que invierte la cdf", () => {
+      expect(conformance({ ...valid, quantile: (p: number) => 2 * p }, {})).toEqual([]);
+    });
+
+    it("detecta un quantile que no invierte la cdf", () => {
+      const wrong = { ...valid, quantile: (p: number) => p };
+      expect(conformance(wrong, {})).toEqual(["quantile-inverts-cdf"]);
+    });
+  });
 });

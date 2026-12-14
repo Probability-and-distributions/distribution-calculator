@@ -24,6 +24,7 @@ export const evaluateRequestSchema = z.object({
   points: z.number().int().min(2).max(MAX_POINTS).default(DEFAULT_POINTS),
   range: xRangeSchema.optional(),
   interval: intervalSchema.optional(),
+  percentile: z.number().gt(0).lt(100).optional(),
 });
 
 export const evaluateResponseSchema = z.object({
@@ -33,6 +34,7 @@ export const evaluateResponseSchema = z.object({
   range: z.object({ from: z.number(), to: z.number() }),
   series: z.array(z.object({ x: z.number(), pdf: z.number(), cdf: z.number() })),
   probability: z.number().optional(),
+  percentileValue: z.number().optional(),
 });
 
 export const distributionInfoSchema = z.object({

@@ -217,6 +217,48 @@ describe("probabilidad de un intervalo", () => {
   });
 });
 
+describe("percentil", () => {
+  // Ninguna distribución tiene quantile todavía. Se asigna uno falso a la normal.
+  afterEach(() => {
+    delete distributions.normal.quantile;
+    vi.restoreAllMocks();
+  });
+
+  it("con percentile 90 llama a quantile con 0.9 y devuelve su valor", async () => {
+    const quantile = vi.fn(() => 1.25);
+    distributions.normal.quantile = quantile;
+    const body = await (
+      await evaluate("normal", { params: examples.normal, percentile: 90 })
+    ).json();
+    expect(quantile).toHaveBeenCalledWith(0.9, examples.normal);
+    expect(evaluateResponseSchema.parse(body).percentileValue).toBe(1.25);
+  });
+
+  it("sin percentile la respuesta no trae percentileValue", async () => {
+    distributions.normal.quantile = vi.fn(() => 1.25);
+    const body = await (await evaluate("normal", { params: examples.normal })).json();
+    expect(body).not.toHaveProperty("percentileValue");
+  });
+
+  it("con gamma responde 400 INVALID_REQUEST porque no ofrece percentil", async () => {
+    const res = await evaluate("gamma", { params: examples.gamma, percentile: 90 });
+    expect(res.status).toBe(400);
+    const error = await errorOf(res);
+    expect(error.code).toBe("INVALID_REQUEST");
+    expect(error.details).toEqual([
+      { field: "percentile", message: "Esta distribución no ofrece percentil." },
+    ]);
+  });
+
+  it("responde 500 CALCULATION_ERROR si quantile no es finito", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    distributions.normal.quantile = () => Number.NaN;
+    const res = await evaluate("normal", { params: examples.normal, percentile: 90 });
+    expect(res.status).toBe(500);
+    expect((await errorOf(res)).code).toBe("CALCULATION_ERROR");
+  });
+});
+
 describe("parámetros finitos que dan resultados infinitos", () => {
   it.each([
     ["normal", { mu: 0, sigma: 1e200 }],
