@@ -1,6 +1,7 @@
 import { conformance } from "@calc/core";
 import { describe, expect, it } from "vitest";
 import type { ZodType } from "zod";
+import { normal } from "./normal/normal.ts";
 import { uniform } from "./uniform/uniform.ts";
 
 function issuesOf(schema: ZodType, v: unknown) {
@@ -47,5 +48,44 @@ describe("uniform", () => {
 
   it("pasa conformance", () => {
     expect(conformance(uniform, params)).toEqual([]);
+  });
+});
+
+describe("normal", () => {
+  const params = { mu: 0, sigma: 1 };
+
+  it("se identifica", () => {
+    expect(normal.id).toBe("normal");
+    expect(normal.name).toBe("Normal");
+    expect(normal.support).toBe("(-∞, ∞)");
+  });
+
+  it("acepta mu negativo y sigma positivo", () => {
+    expect(normal.paramsSchema.parse({ mu: -3, sigma: 0.5 })).toEqual({ mu: -3, sigma: 0.5 });
+  });
+
+  it.each([0, -1])("rechaza sigma %d", (sigma) => {
+    expect(issuesOf(normal.paramsSchema, { mu: 0, sigma })).toMatchObject([
+      { path: ["sigma"], message: "sigma debe ser mayor que 0" },
+    ]);
+  });
+
+  it("rechaza mu infinito", () => {
+    expect(issuesOf(normal.paramsSchema, { mu: Infinity, sigma: 1 })).toMatchObject([
+      { path: ["mu"], message: "mu debe ser un número" },
+    ]);
+  });
+
+  it("calcula media y varianza", () => {
+    expect(normal.mean({ mu: 2, sigma: 3 })).toBe(2);
+    expect(normal.variance({ mu: 2, sigma: 3 })).toBe(9);
+  });
+
+  it("da un defaultRange de mu menos 4 sigma a mu más 4 sigma", () => {
+    expect(normal.defaultRange({ mu: 1, sigma: 2 })).toEqual({ from: -7, to: 9 });
+  });
+
+  it("pasa conformance", () => {
+    expect(conformance(normal, params)).toEqual([]);
   });
 });
