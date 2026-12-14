@@ -33,11 +33,23 @@ El error crece despacio con alpha y sigue muy por debajo de lo que se muestra en
 
 Alpha será un entero mayor o igual a 1.
 
+El máximo de alpha es 700. Lo pidió el equipo Gamma y el comité lo aceptó.
+
 ## Consecuencias
 
 **Buenas.** La función acumulada es una suma finita y exacta.
 
 **Malas.** No se puede calcular una Gamma con alpha no entero, por ejemplo alpha 2.5.
+
+Con alpha 700 una suma ingenua pierde precisión. La suma parte de e^(-x/theta), que vale 0 cuando x/theta pasa de unos 745. Ese punto cae dentro de defaultRange cuando alpha crece, y desde alpha cerca de 690 el error ya se nota. El equipo Gamma debe calcular la suma de forma estable, por ejemplo en escala logarítmica.
+
+| Alpha | Error máximo de la suma ingenua contra SciPy |
+| --- | --- |
+| 600 | 4.7e-15 |
+| 700 | 4.1e-2 |
+| 800 | 9.8e-1 |
+
+Con theta 1 y 400 valores de x hasta defaultRange. El error con alpha 700 supera la tolerancia de 0.005 de `conformance`, así que la batería lo detecta. Medición hecha en otro entorno el 14 de diciembre de 2026 con SciPy 1.18.1.
 
 **Neutras.** Permitir alpha real después solo cambia el archivo de Gamma y sus pruebas.
 
