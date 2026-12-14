@@ -1,8 +1,8 @@
 # ADR 0003. Contrato generado desde Zod
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada
 - **Propuesta:** 8 de diciembre de 2026
-- **Aceptada:** pendiente
+- **Aceptada:** 14 de diciembre de 2026
 - **Revisión:** dos aprobaciones en el pull request
 
 ## Contexto
@@ -28,6 +28,8 @@ Es un conteo de cómo funciona cada opción y no una medición. Con tres copias 
 ## Decisión
 
 El contrato lo forman los esquemas Zod de `packages/core`, que describen la petición, la respuesta y el error, y el esquema de parámetros de cada distribución, que vive en su carpeta de `packages/distributions`. El OpenAPI se sirve en `/openapi.json` y `/docs` lo dibuja. El front usa el cliente tipado de Hono.
+
+El 14 de diciembre de 2026 el grupo aprobó este contrato en una votación por WhatsApp. Se aprobaron tres puntos: el id de la distribución va en la ruta, la API responde sin redondear y `parameters` se describe como JSON Schema generado desde Zod. Cada punto ganó 5 votos a 0.
 
 ## Consecuencias
 

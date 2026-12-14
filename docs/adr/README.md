@@ -31,7 +31,7 @@ Un cambio que el propio pull request ya explica no necesita registro.
 | --- | --- | --- | --- |
 | [0001](0001-monolito-modular.md) | Monolito modular | Propuesta | Pendiente |
 | [0002](0002-typescript-hono.md) | TypeScript con Hono | Propuesta | Pendiente |
-| [0003](0003-contrato-desde-zod.md) | Contrato generado desde Zod | Propuesta | Pendiente |
+| [0003](0003-contrato-desde-zod.md) | Contrato generado desde Zod | Aceptada | 14 de diciembre de 2026 |
 | [0004](0004-sin-gateway.md) | Sin gateway | Propuesta | Pendiente |
 | [0005](0005-front-react.md) | Front con React | Propuesta | Pendiente |
 | [0006](0006-idioma-del-codigo.md) | Idioma del código | Propuesta | Pendiente |
