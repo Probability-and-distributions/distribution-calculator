@@ -140,7 +140,7 @@ Cada equipo toma una decisión propia y tiene un punto de atención:
 | Uniforme | `defaultRange` un poco más ancho que [a, b] para que se vean los saltos | `a < b` cruza dos campos. Va en `.refine` con `path: ["b"]` |
 | Normal | `defaultRange` de μ − 4σ a μ + 4σ | La función acumulada necesita erf. Usa `@stdlib/math-base-special-erf` 0.2.6, que deja instalado el comité |
 | Exponencial | `defaultRange` de 0 a unas 6 medias | λ es la tasa: la media es 1 / λ |
-| Gamma | `defaultRange` de 0 a la media más 5 desviaciones | α es entero y θ es la escala, con θ = 1 / λ |
+| Gamma | `defaultRange` de 0 a la media más 5 desviaciones | α es entero y θ es la escala, con θ = 1 / λ. α llega a 700 y una suma ingenua pierde precisión desde unos 690, así que se prueba con α 700 contra SciPy |
 
 Los valores de referencia y las tolerancias están en la sección [Pruebas de docs/arquitectura.md](docs/arquitectura.md#pruebas).
 
