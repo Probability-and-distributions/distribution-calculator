@@ -208,6 +208,12 @@ describe("probabilidad de un intervalo", () => {
     expect(evaluateResponseSchema.parse(body).probability).toBeCloseTo(0.4385731106295192, 12);
   });
 
+  it("con la cdf real, uniforme a 0 b 1 e interval de 0.3 a 0.7 da 0.4", async () => {
+    const interval = { from: 0.3, to: 0.7 };
+    const body = await (await evaluate("uniform", { params: { a: 0, b: 1 }, interval })).json();
+    expect(evaluateResponseSchema.parse(body).probability).toBeCloseTo(0.4, 12);
+  });
+
   it("responde 500 CALCULATION_ERROR si la acumulada del intervalo no es finita", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.spyOn(distributions.normal, "cdf").mockImplementation((x) => (x === 100 ? Number.NaN : 0));
