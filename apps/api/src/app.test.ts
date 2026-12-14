@@ -202,7 +202,11 @@ describe("probabilidad de un intervalo", () => {
     expect(evaluateResponseSchema.parse(body).probability).toBeCloseTo(expected, 12);
   });
 
-  it.todo("con la cdf real, gamma alpha 3 theta 0.5 e interval de 1 a 2 da 0.4385731106295192");
+  it("con la cdf real, gamma alpha 3 theta 0.5 e interval de 1 a 2 da 0.4385731106295192", async () => {
+    const interval = { from: 1, to: 2 };
+    const body = await (await evaluate("gamma", { params: examples.gamma, interval })).json();
+    expect(evaluateResponseSchema.parse(body).probability).toBeCloseTo(0.4385731106295192, 12);
+  });
 
   it("responde 500 CALCULATION_ERROR si la acumulada del intervalo no es finita", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
