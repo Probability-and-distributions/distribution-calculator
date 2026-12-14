@@ -1,7 +1,8 @@
 import { conformance } from "@calc/core";
 import { describe, expect, it } from "vitest";
-import type { ZodType } from "zod";
+import { type ZodType, z } from "zod";
 import { exponential } from "./exponential/exponential.ts";
+import { gamma } from "./gamma/gamma.ts";
 import { normal } from "./normal/normal.ts";
 import { uniform } from "./uniform/uniform.ts";
 
@@ -121,5 +122,67 @@ describe("exponential", () => {
 
   it("pasa conformance", () => {
     expect(conformance(exponential, params)).toEqual([]);
+  });
+});
+
+describe("gamma", () => {
+  const params = { alpha: 3, theta: 2 };
+
+  it("se identifica", () => {
+    expect(gamma.id).toBe("gamma");
+    expect(gamma.name).toBe("Gamma");
+    expect(gamma.support).toBe("[0, ∞)");
+  });
+
+  it("acepta alpha entero y theta positivo", () => {
+    expect(gamma.paramsSchema.parse(params)).toEqual(params);
+  });
+
+  it("rechaza alpha 2.5", () => {
+    expect(issuesOf(gamma.paramsSchema, { alpha: 2.5, theta: 2 })).toMatchObject([
+      { path: ["alpha"], message: "alpha debe ser un entero" },
+    ]);
+  });
+
+  it("rechaza alpha 0", () => {
+    expect(issuesOf(gamma.paramsSchema, { alpha: 0, theta: 2 })).toMatchObject([
+      { path: ["alpha"], message: "alpha debe ser mayor o igual a 1" },
+    ]);
+  });
+
+  it("rechaza theta 0", () => {
+    expect(issuesOf(gamma.paramsSchema, { alpha: 3, theta: 0 })).toMatchObject([
+      { path: ["theta"], message: "theta debe ser mayor que 0" },
+    ]);
+  });
+
+  it("calcula media y varianza con theta como escala", () => {
+    expect(gamma.mean(params)).toBe(6);
+    expect(gamma.variance(params)).toBe(12);
+  });
+
+  it("con alpha 1 y theta 2 coincide con la exponencial de lambda 0.5", () => {
+    const g = { alpha: 1, theta: 2 };
+    const e = { lambda: 0.5 };
+    expect(gamma.mean(g)).toBe(exponential.mean(e));
+    expect(gamma.variance(g)).toBe(exponential.variance(e));
+  });
+
+  it("da un defaultRange de 0 a la media más 5 desviaciones", () => {
+    expect(gamma.defaultRange({ alpha: 4, theta: 1 })).toEqual({ from: 0, to: 14 });
+  });
+
+  it("publica alpha entero con mínimo 1 y theta mayor que 0 en JSON Schema", () => {
+    const schema = z.toJSONSchema(gamma.paramsSchema);
+    expect(schema).toMatchObject({
+      properties: {
+        alpha: { type: "integer", minimum: 1, title: "α (forma)" },
+        theta: { type: "number", exclusiveMinimum: 0, title: "θ (escala)" },
+      },
+    });
+  });
+
+  it("pasa conformance", () => {
+    expect(conformance(gamma, params)).toEqual([]);
   });
 });
