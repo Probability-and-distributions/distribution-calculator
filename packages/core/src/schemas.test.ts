@@ -58,6 +58,20 @@ describe("evaluateRequestSchema", () => {
   it.each([{ from: 2, to: 1 }, {}])("rechaza interval %o", (interval) => {
     expect(parse({ params, interval }).success).toBe(false);
   });
+
+  it.each([50, 99.9])("acepta percentile %d", (percentile) => {
+    expect(parse({ params, percentile }).success).toBe(true);
+  });
+
+  it.each([0, 100])("rechaza percentile %d", (percentile) => {
+    expect(parse({ params, percentile }).success).toBe(false);
+  });
+
+  it("sin percentile la petición sigue válida y no lo agrega", () => {
+    const result = parse({ params });
+    expect(result.success).toBe(true);
+    expect(result.data).not.toHaveProperty("percentile");
+  });
 });
 
 describe("evaluateResponseSchema", () => {
@@ -80,6 +94,13 @@ describe("evaluateResponseSchema", () => {
     const ok = { ...response, probability: 0.4385731106295192 };
     expect(evaluateResponseSchema.safeParse(ok).success).toBe(true);
     const bad = { ...response, probability: "0.43" };
+    expect(evaluateResponseSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("acepta percentileValue solo como número", () => {
+    const ok = { ...response, percentileValue: 1 };
+    expect(evaluateResponseSchema.safeParse(ok).success).toBe(true);
+    const bad = { ...response, percentileValue: "1" };
     expect(evaluateResponseSchema.safeParse(bad).success).toBe(false);
   });
 
