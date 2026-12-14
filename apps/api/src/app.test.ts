@@ -248,6 +248,8 @@ describe("documentación", () => {
     const evaluatePath = doc.paths["/api/v1/distributions/{id}/evaluate"].post;
     expect(evaluatePath.parameters[0].schema.enum).toEqual(ids);
     expect(Object.keys(evaluatePath.responses).sort()).toEqual(["200", "400", "404", "500"]);
+    expect(Object.keys(doc.paths["/api/v1/distributions"].get.responses)).toContain("500");
+    expect(Object.keys(doc.paths["/api/v1/distributions/{id}"].get.responses)).toContain("500");
   });
 
   it("/docs responde 200 con HTML", async () => {
