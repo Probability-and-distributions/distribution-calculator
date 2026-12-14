@@ -44,9 +44,10 @@ describe("uniform", () => {
     expect(uniform.variance(params)).toBe(0.75);
   });
 
-  it("da un defaultRange con from menor que to", () => {
+  it("da un defaultRange más ancho que [a, b]", () => {
     const { from, to } = uniform.defaultRange(params);
-    expect(from).toBeLessThan(to);
+    expect(from).toBeLessThan(params.a);
+    expect(to).toBeGreaterThan(params.b);
   });
 
   it("pasa conformance", () => {
