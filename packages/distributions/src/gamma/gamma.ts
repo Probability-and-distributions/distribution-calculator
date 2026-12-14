@@ -33,3 +33,4 @@ export const gamma: Distribution<GammaParams> = {
     to: alpha * theta + 5 * theta * Math.sqrt(alpha),
   }),
 };
+//prueba flujo
