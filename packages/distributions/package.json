@@ -1,0 +1,17 @@
+{
+  "name": "@calc/distributions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@calc/core": "workspace:*",
+    "@stdlib/math-base-special-erf": "0.2.6",
+    "zod": "4.6.7"
+  }
+}

@@ -129,7 +129,7 @@ Tu equipo escribe dos archivos: completa `<id>.ts` con las fórmulas y crea `<id
 1. Actualiza `main` y crea tu rama, por ejemplo `feat/gamma-formulas`.
 2. Crea `<id>.test.ts` y escribe primero tus pruebas. Incluye al menos dos valores de referencia de SciPy o de las tablas del profesor, el rechazo de parámetros inválidos y la llamada a `conformance`.
 3. Corre `pnpm --filter @calc/distributions test` y comprueba que tus pruebas fallan. Una prueba que nunca falló no demuestra nada.
-4. Escribe la densidad, la función acumulada y `plotRange`, que es el intervalo de x que dibuja la gráfica, hasta que las pruebas pasen.
+4. Escribe la densidad, la función acumulada y `defaultRange`, que es el intervalo de x que dibuja la gráfica, hasta que las pruebas pasen.
 5. Corre `pnpm check`.
 6. Sube tu rama y abre el pull request con la plantilla.
 
@@ -137,10 +137,10 @@ Cada equipo toma una decisión propia y tiene un punto de atención:
 
 | Equipo | Decisión propia | Atención |
 |---|---|---|
-| Uniforme | `plotRange` un poco más ancho que [a, b] para que se vean los saltos | `a < b` cruza dos campos. Va en `.refine` con `path: ["b"]` |
-| Normal | `plotRange` de μ − 4σ a μ + 4σ | La función acumulada necesita erf. Usa `@stdlib/math-base-special-erf` 0.2.6, que deja instalado el comité |
-| Exponencial | `plotRange` de 0 a unas 6 medias | λ es la tasa: la media es 1 / λ |
-| Gamma | `plotRange` de 0 a la media más 5 desviaciones | α es entero y θ es la escala, con θ = 1 / λ |
+| Uniforme | `defaultRange` un poco más ancho que [a, b] para que se vean los saltos | `a < b` cruza dos campos. Va en `.refine` con `path: ["b"]` |
+| Normal | `defaultRange` de μ − 4σ a μ + 4σ | La función acumulada necesita erf. Usa `@stdlib/math-base-special-erf` 0.2.6, que deja instalado el comité |
+| Exponencial | `defaultRange` de 0 a unas 6 medias | λ es la tasa: la media es 1 / λ |
+| Gamma | `defaultRange` de 0 a la media más 5 desviaciones | α es entero y θ es la escala, con θ = 1 / λ |
 
 Los valores de referencia y las tolerancias están en la sección [Pruebas de docs/arquitectura.md](docs/arquitectura.md#pruebas).
 
@@ -288,6 +288,6 @@ Usa issues para todo lo que alguien más deba recordar o resolver. El chat sirve
 | Diff | La lista de líneas que cambian entre dos versiones |
 | Front | La interfaz web, que vive en `apps/web` |
 | Lint | Revisión automática que detecta errores y malas prácticas sin ejecutar el código |
-| `plotRange` | El intervalo de x que dibuja la gráfica de una distribución |
+| `defaultRange` | El intervalo de x que dibuja la gráfica de una distribución |
 | `conformance` | La función de `core` que comprueba las reglas comunes que toda distribución debe cumplir |
 | Densidad y función acumulada | En el código se llaman `pdf` y `cdf`. En esta guía se escriben con su nombre completo |
