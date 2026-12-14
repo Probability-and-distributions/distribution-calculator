@@ -1,8 +1,9 @@
-import { conformance } from "@calc/core";
+import { conformance, distributionIdSchema } from "@calc/core";
 import { describe, expect, it } from "vitest";
 import { type ZodType, z } from "zod";
 import { exponential } from "./exponential/exponential.ts";
 import { gamma } from "./gamma/gamma.ts";
+import { distributions } from "./index.ts";
 import { normal } from "./normal/normal.ts";
 import { uniform } from "./uniform/uniform.ts";
 
@@ -184,5 +185,19 @@ describe("gamma", () => {
 
   it("pasa conformance", () => {
     expect(conformance(gamma, params)).toEqual([]);
+  });
+});
+
+describe("registro", () => {
+  it("tiene una distribución por cada DistributionId", () => {
+    expect(Object.keys(distributions).sort()).toEqual([...distributionIdSchema.options].sort());
+  });
+
+  it("guarda cada distribución con su propio id y sin repetir", () => {
+    const ids = Object.values(distributions).map((d) => d.id);
+    expect(new Set(ids).size).toBe(4);
+    for (const [key, dist] of Object.entries(distributions)) {
+      expect(dist.id).toBe(key);
+    }
   });
 });
