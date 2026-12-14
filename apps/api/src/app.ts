@@ -17,6 +17,7 @@ import { evaluateRoute, healthRoute, infoRoute, listRoute } from "./routes.ts";
 z.config(z.locales.es());
 
 const infiniteParams = "Los parámetros dan una media, una varianza o un rango que no son finitos.";
+const noPercentile = "Esta distribución no ofrece percentil.";
 
 const info = (d: Distribution): DistributionInfo => ({
   id: d.id,
@@ -32,8 +33,11 @@ export const app = new OpenAPIHono({ defaultHook })
   .openapi(infoRoute, (c) => c.json(info(distributions[c.req.valid("param").id]), 200))
   .openapi(evaluateRoute, (c) => {
     const { id } = c.req.valid("param");
-    const { params, points, range, interval } = c.req.valid("json");
+    const { params, points, range, interval, percentile } = c.req.valid("json");
     const dist: Distribution<Record<string, unknown>> = distributions[id];
+    if (percentile !== undefined && !dist.quantile) {
+      return errorJson(c, 400, "INVALID_REQUEST", [{ field: "percentile", message: noPercentile }]);
+    }
     const parsed = dist.paramsSchema.safeParse(params);
     if (!parsed.success) {
       return errorJson(c, 400, "INVALID_PARAMS", toDetails(parsed.error, "params"));
@@ -51,12 +55,19 @@ export const app = new OpenAPIHono({ defaultHook })
       return errorJson(c, 400, "INVALID_PARAMS", [{ field: "params", message: infiniteParams }]);
     }
     const r = range ?? fallback;
+    // ADR 0011: percentile llega de 0 a 100 y quantile recibe p de 0 a 1.
+    const percentileValue =
+      percentile === undefined ? undefined : dist.quantile?.(percentile / 100, p);
+    if (percentileValue !== undefined && !Number.isFinite(percentileValue)) {
+      throw new CalculationError(`${id}: percentil no finito`);
+    }
     const body = {
       id,
       params: p,
       stats: stats(dist, p),
       range: r,
       series: series(dist, p, r, points),
+      ...(percentileValue !== undefined && { percentileValue }),
     };
     if (!interval) return c.json(body, 200);
     const { from, to } = interval;
