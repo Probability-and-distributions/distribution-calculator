@@ -1,4 +1,11 @@
-import { type Distribution, type DistributionInfo, MAX_POINTS, series, stats } from "@calc/core";
+import {
+  CalculationError,
+  type Distribution,
+  type DistributionInfo,
+  MAX_POINTS,
+  series,
+  stats,
+} from "@calc/core";
 import { distributions } from "@calc/distributions";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { z } from "zod";
@@ -22,7 +29,7 @@ export const app = new OpenAPIHono({ defaultHook })
   .openapi(infoRoute, (c) => c.json(info(distributions[c.req.valid("param").id]), 200))
   .openapi(evaluateRoute, (c) => {
     const { id } = c.req.valid("param");
-    const { params, points, range } = c.req.valid("json");
+    const { params, points, range, interval } = c.req.valid("json");
     const dist: Distribution = distributions[id];
     const parsed = dist.paramsSchema.safeParse(params);
     if (!parsed.success) {
@@ -30,10 +37,19 @@ export const app = new OpenAPIHono({ defaultHook })
     }
     const p = parsed.data;
     const r = range ?? dist.defaultRange(p);
-    return c.json(
-      { id, params, stats: stats(dist, p), range: r, series: series(dist, p, r, points) },
-      200,
-    );
+    const body = {
+      id,
+      params,
+      stats: stats(dist, p),
+      range: r,
+      series: series(dist, p, r, points),
+    };
+    if (!interval) return c.json(body, 200);
+    const { from, to } = interval;
+    const probability =
+      (to === undefined ? 1 : dist.cdf(to, p)) - (from === undefined ? 0 : dist.cdf(from, p));
+    if (!Number.isFinite(probability)) throw new CalculationError(`${id}: probabilidad no finita`);
+    return c.json({ ...body, probability }, 200);
   })
   .onError(onError);
 

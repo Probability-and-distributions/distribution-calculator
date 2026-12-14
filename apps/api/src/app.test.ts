@@ -188,3 +188,25 @@ describe("mensajes de la petición en español", () => {
     expect((await errorOf(res)).details).toEqual([{ field, message }]);
   });
 });
+
+describe("probabilidad de un intervalo", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    [{ from: 1, to: 3 }, 0.2],
+    [{ from: 1 }, 0.9],
+    [{ to: 3 }, 0.3],
+  ])("con interval %j calcula %d desde la acumulada", async (interval, expected) => {
+    vi.spyOn(distributions.normal, "cdf").mockImplementation((x) => x / 10);
+    const body = await (await evaluate("normal", { params: examples.normal, interval })).json();
+    expect(evaluateResponseSchema.parse(body).probability).toBeCloseTo(expected, 12);
+  });
+
+  it("responde 500 CALCULATION_ERROR si la acumulada del intervalo no es finita", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(distributions.normal, "cdf").mockImplementation((x) => (x === 1.5 ? Number.NaN : 0));
+    const res = await evaluate("normal", { params: examples.normal, interval: { from: 1.5 } });
+    expect(res.status).toBe(500);
+    expect((await errorOf(res)).code).toBe("CALCULATION_ERROR");
+  });
+});
