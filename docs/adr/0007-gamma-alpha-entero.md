@@ -49,7 +49,7 @@ Con alpha 700 una suma ingenua pierde precisión. La suma parte de e^(-x/theta),
 | 700 | 4.1e-2 |
 | 800 | 9.8e-1 |
 
-Con theta 1 y 400 valores de x hasta defaultRange. El error con alpha 700 supera la tolerancia de 0.005 de `conformance`, así que la batería lo detecta. Medición hecha en otro entorno el 14 de diciembre de 2026 con SciPy 1.18.1.
+Con theta 1 y 400 valores de x hasta defaultRange. Lo detecta una prueba con alpha 700 contra SciPy. `conformance` también lo detecta si se llama con alpha 700, porque el error supera su tolerancia de 0.005. Medición hecha en otro entorno el 14 de diciembre de 2026 con SciPy 1.18.1.
 
 **Neutras.** Permitir alpha real después solo cambia el archivo de Gamma y sus pruebas.
 
