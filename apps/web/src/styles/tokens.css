@@ -1,0 +1,42 @@
+/* Valores y contraste medidos en docs/diseno-web.md. */
+:root {
+  --body: #d9dbde;
+  --body-shade: #b8bbc0;
+  --ink: #1e2126;
+  --ink-soft: #4a5059;
+  --screen: #161b22;
+  --trace: #3be8d0;
+  --trace-ink: #00665b;
+  --alert: #d6343a;
+  --alert-ink: #b3262c;
+
+  --bg-deep: #1e50a2;
+  --bg-mid: #4c6cb3;
+  --bg-light: #a0d8ef;
+
+  --font: "Switzer", "Switzer Fallback", sans-serif;
+  --text-13: 13px;
+  --text-15: 15px;
+  --text-18: 18px;
+  --text-24: 24px;
+  --text-40: 40px;
+
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+
+  --radius-body: 32px;
+  --radius-screen: 16px;
+  --radius-round: 999px;
+
+  /* Luz arriba a la izquierda, sombra abajo a la derecha. */
+  --relief: -6px -6px 14px rgb(255 255 255 / 0.7), 8px 8px 18px rgb(60 66 78 / 0.35);
+  --relief-pressed: -2px -2px 4px rgb(255 255 255 / 0.6), 2px 2px 5px rgb(60 66 78 / 0.3);
+  --sunken: inset 3px 3px 8px rgb(0 0 0 / 0.55), inset -1px -1px 0 rgb(255 255 255 / 0.12);
+  --surface: linear-gradient(145deg, #e4e6e9, #cfd2d6);
+  --focus: 0 0 0 2px var(--body), 0 0 0 4px var(--trace-ink);
+}

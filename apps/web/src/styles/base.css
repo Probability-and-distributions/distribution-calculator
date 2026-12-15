@@ -1,0 +1,73 @@
+/* Respaldo con las métricas de Switzer para que el cambio de fuente no mueva el layout. */
+@font-face {
+  font-family: "Switzer Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 100.5%;
+  ascent-override: 97.5%;
+  descent-override: 24.9%;
+  line-gap-override: 9%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--text-15);
+  font-weight: 400;
+  line-height: 1.5;
+  background:
+    radial-gradient(90% 70% at 12% 8%, rgb(255 255 255 / 0.22), transparent 60%),
+    linear-gradient(135deg, var(--bg-deep) 17%, var(--bg-light) 50%, var(--bg-mid) 83%) fixed;
+}
+
+/* Grano vectorial sobre el gradiente. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+input,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
