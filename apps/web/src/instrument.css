@@ -1,0 +1,39 @@
+.page {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--space-24);
+}
+
+/* Cuerpo de aluminio mate con relieve. */
+.instrument {
+  min-width: 0;
+  padding: var(--space-32);
+  border-radius: var(--radius-body);
+  background: var(--body);
+  box-shadow:
+    var(--relief),
+    inset 0 1px 0 rgb(255 255 255 / 0.8);
+}
+
+.instrument-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin-bottom: var(--space-32);
+}
+
+.instrument-title {
+  font-size: var(--text-24);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.instrument-support {
+  margin-top: var(--space-4);
+  color: var(--ink-soft);
+  font-size: var(--text-13);
+}

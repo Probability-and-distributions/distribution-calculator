@@ -5,5 +5,6 @@ export default defineConfig({
   plugins: [react()],
   // ADR 0004: en desarrollo Vite reenvía /api a la API, sin CORS.
   server: { proxy: { "/api": "http://localhost:3000" } },
-  test: { environment: "jsdom" },
+  // globals deja que Testing Library limpie el DOM después de cada prueba.
+  test: { environment: "jsdom", globals: true },
 });

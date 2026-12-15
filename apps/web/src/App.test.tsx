@@ -4,5 +4,5 @@ import { App } from "./App.tsx";
 
 it("muestra la distribución normal al abrir", () => {
   render(<App />);
-  expect(screen.getByText("Normal")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Normal" })).toBeTruthy();
 });
