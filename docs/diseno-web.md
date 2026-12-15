@@ -159,9 +159,17 @@ status/StatusLed.tsx
 
 ## Movimiento
 
-Solo dos cosas se mueven: la curva pasa de su forma vieja a la nueva en 0.45 s con `power2.inOut`, y las lecturas cuentan hasta su valor nuevo. Mientras se arrastra una perilla, las dos cambian directo. Con movimiento reducido, nada se anima.
+La curva pasa de su forma vieja a la nueva en 0.6 s con `power3.out`, y los estadísticos cuentan hasta su valor nuevo. Mientras se arrastra una perilla, los dos cambian directo.
 
-No hay encendido al cargar, línea de escaneo, rebotes, inercia ni animación del riel. El estado no se ve: se anuncia a los lectores de pantalla. Un error se muestra dentro del área de la gráfica, con el botón "Reintentar".
+Al cambiar de distribución, la pestaña del riel se desliza al ítem nuevo en 0.5 s. El contenido del panel, los encabezados de las tarjetas y los estadísticos entran en cascada. Suena un "toc" de 90 ms, sintetizado con Web Audio, sin archivos de sonido. Al cargar la página nada entra animado, para que el título se vea de inmediato.
+
+Con movimiento reducido, nada se anima. El sonido sí suena, porque no es movimiento.
+
+Gráficas suaves: curvas `monotoneX` salvo en la uniforme, que conserva sus escalones, trazo de 2 px con puntas redondas y rellenos que se desvanecen hacia abajo.
+
+Estadísticos: cada tarjeta dibuja su número sobre la curva. La media es una línea en μ, la varianza un cuadrado de lado σ, porque su área es σ², y la desviación estándar la banda de μ − σ a μ + σ.
+
+No hay encendido al cargar, línea de escaneo, rebotes ni inercia. El estado no se ve: se anuncia a los lectores de pantalla. Un error se muestra dentro del área de la gráfica, con el botón "Reintentar".
 
 ## Estado real de la API
 
