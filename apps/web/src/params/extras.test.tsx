@@ -4,7 +4,7 @@ import { IntervalFields } from "./IntervalFields.tsx";
 import { hasPercentile, PercentileField } from "./PercentileField.tsx";
 
 const type = (name: string, value: string) =>
-  fireEvent.change(screen.getByRole("spinbutton", { name }), { target: { value } });
+  fireEvent.change(screen.getByRole("textbox", { name }), { target: { value } });
 
 it("el intervalo se envía con uno o dos extremos", () => {
   const onChange = vi.fn();
@@ -42,4 +42,13 @@ it("el percentil acepta valores entre 0 y 100 sin los extremos", () => {
   type("Percentil", "100");
   expect(screen.getByRole("alert")).toBeTruthy();
   expect(onChange).toHaveBeenCalledTimes(1);
+});
+
+it("el intervalo admite negativos y el percentil no, y ninguno admite letras", () => {
+  render(<IntervalFields onChange={vi.fn()} />);
+  render(<PercentileField onChange={vi.fn()} />);
+  type("Desde", "-1.5x");
+  expect((screen.getByRole("textbox", { name: "Desde" }) as HTMLInputElement).value).toBe("-1.5");
+  type("Percentil", "-9a0");
+  expect((screen.getByRole("textbox", { name: "Percentil" }) as HTMLInputElement).value).toBe("90");
 });

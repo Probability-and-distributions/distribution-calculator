@@ -7,10 +7,17 @@ import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import type { ZodType } from "zod";
 import { Knob } from "../knob/Knob.tsx";
+import { sanitize } from "./sanitize.ts";
 import "./params.css";
 
 type Params = Record<string, number>;
-type PropertySchema = { title?: string; type?: string; minimum?: number; maximum?: number };
+type PropertySchema = {
+  title?: string;
+  type?: string;
+  minimum?: number;
+  maximum?: number;
+  exclusiveMinimum?: number;
+};
 
 // Los esquemas no traen valor por defecto. Valores confirmados al revisar el plan del front.
 export const INITIAL_PARAMS: Record<DistributionId, Params> = {
@@ -81,6 +88,11 @@ export function ParamsPanel({ info, serverErrors, onValid }: ParamsPanelProps) {
         const integer = prop.type === "integer";
         const title = prop.title ?? name;
         const message = messageFor(name);
+        // Un parámetro sin mínimo en el esquema admite negativos.
+        const rules = {
+          negative: prop.minimum === undefined && prop.exclusiveMinimum === undefined,
+          integer,
+        };
         const field = register(name, {
           valueAsNumber: true,
           onChange: () => {
@@ -107,12 +119,16 @@ export function ParamsPanel({ info, serverErrors, onValid }: ParamsPanelProps) {
               <input
                 id={`${name}-input`}
                 className="num"
-                type="number"
-                step="any"
-                inputMode="decimal"
+                type="text"
+                inputMode={integer ? "numeric" : "decimal"}
+                autoComplete="off"
                 aria-invalid={message !== undefined}
                 aria-describedby={message ? `${name}-error` : undefined}
                 {...field}
+                onChange={(event) => {
+                  event.target.value = sanitize(event.target.value, rules);
+                  return field.onChange(event);
+                }}
               />
               {message && (
                 <p id={`${name}-error`} className="param-error" role="alert">

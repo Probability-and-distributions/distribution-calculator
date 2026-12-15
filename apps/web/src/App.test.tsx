@@ -34,7 +34,7 @@ it("muestra la distribución normal al abrir", () => {
 it("con un parámetro inválido muestra el mensaje del esquema y no llama a la API", async () => {
   renderApp();
   await waitFor(() => expect(evaluateCalls()).toBe(1));
-  fireEvent.change(await screen.findByRole("spinbutton", { name: "σ (desviación estándar)" }), {
+  fireEvent.change(await screen.findByRole("textbox", { name: "σ (desviación estándar)" }), {
     target: { value: "0" },
   });
   expect(await screen.findByText("sigma debe ser mayor que 0")).toBeTruthy();
@@ -54,11 +54,11 @@ it("girar una perilla pide la distribución con el valor nuevo", async () => {
 it("la gamma no muestra el campo del percentil", async () => {
   history.replaceState(null, "", "/gamma");
   renderApp();
-  await screen.findByRole("spinbutton", { name: "α (forma)" });
-  expect(screen.queryByRole("spinbutton", { name: "Percentil" })).toBeNull();
+  await screen.findByRole("textbox", { name: "α (forma)" });
+  expect(screen.queryByRole("textbox", { name: "Percentil" })).toBeNull();
 });
 
 it("la normal muestra el campo del percentil", async () => {
   renderApp();
-  expect(await screen.findByRole("spinbutton", { name: "Percentil" })).toBeTruthy();
+  expect(await screen.findByRole("textbox", { name: "Percentil" })).toBeTruthy();
 });

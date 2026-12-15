@@ -1,5 +1,6 @@
 import { type DistributionId, evaluateRequestSchema } from "@calc/core";
 import { useState } from "react";
+import { sanitize } from "./sanitize.ts";
 
 // ADR 0011: solo la normal y la exponencial tienen quantile. La API no lo expone en su ficha.
 const withPercentile: DistributionId[] = ["normal", "exponential"];
@@ -20,15 +21,15 @@ export function PercentileField({ onChange }: { onChange: (percentile?: number) 
         <input
           id="percentile"
           className="num"
-          type="number"
-          step="any"
+          type="text"
           inputMode="decimal"
+          autoComplete="off"
           placeholder="Entre 0 y 100"
           value={raw}
           aria-invalid={message !== undefined}
           aria-describedby={message ? "percentile-error" : undefined}
           onChange={(event) => {
-            const value = event.target.value;
+            const value = sanitize(event.target.value, { negative: false, integer: false });
             setRaw(value);
             if (value.trim() === "") return onChange(undefined);
             const result = percentileSchema.safeParse(Number(value));

@@ -9,11 +9,11 @@ const setup = (id: "normal" | "uniform" | "gamma", serverErrors = {}) => {
   return onValid;
 };
 const type = (label: string, value: string) =>
-  fireEvent.change(screen.getByRole("spinbutton", { name: label }), { target: { value } });
+  fireEvent.change(screen.getByRole("textbox", { name: label }), { target: { value } });
 
 it("cada etiqueta sale del title del esquema y empieza con valores válidos", async () => {
   const onValid = setup("normal");
-  expect(screen.getByRole("spinbutton", { name: "μ (media)" })).toBeTruthy();
+  expect(screen.getByRole("textbox", { name: "μ (media)" })).toBeTruthy();
   expect(screen.getByRole("slider", { name: "σ (desviación estándar)" })).toBeTruthy();
   await waitFor(() => expect(onValid).toHaveBeenCalledWith({ mu: 0, sigma: 1 }, false));
 });
@@ -21,7 +21,7 @@ it("cada etiqueta sale del title del esquema y empieza con valores válidos", as
 it("un valor inválido muestra el mensaje del esquema y no se envía", async () => {
   const onValid = setup("normal");
   await waitFor(() => expect(onValid).toHaveBeenCalledTimes(1));
-  type("σ (desviación estándar)", "-1");
+  type("σ (desviación estándar)", "0");
   expect(await screen.findByText("sigma debe ser mayor que 0")).toBeTruthy();
   expect(onValid).toHaveBeenCalledTimes(1);
 });
@@ -73,4 +73,22 @@ it("no vuelve a enviar si el valor no cambió", async () => {
   fireEvent.keyDown(alpha, { key: "End" });
   await new Promise((r) => setTimeout(r, 50));
   expect(onValid).toHaveBeenCalledTimes(2);
+});
+
+it("los campos descartan letras y el menos donde el esquema no admite negativos", () => {
+  setup("normal");
+  const mu = screen.getByRole("textbox", { name: "μ (media)" }) as HTMLInputElement;
+  const sigma = screen.getByRole("textbox", {
+    name: "σ (desviación estándar)",
+  }) as HTMLInputElement;
+  type("μ (media)", "-1e2a");
+  expect(mu.value).toBe("-12");
+  type("σ (desviación estándar)", "-2");
+  expect(sigma.value).toBe("2");
+});
+
+it("α solo acepta enteros", () => {
+  setup("gamma");
+  type("α (forma)", "3.5");
+  expect((screen.getByRole("textbox", { name: "α (forma)" }) as HTMLInputElement).value).toBe("3");
 });

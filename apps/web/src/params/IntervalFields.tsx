@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { sanitize } from "./sanitize.ts";
 
 type Interval = { from?: number; to?: number };
 
@@ -31,13 +32,15 @@ export function IntervalFields({ onChange }: { onChange: (interval?: Interval) =
             <input
               id={`interval-${key}`}
               className="num"
-              type="number"
-              step="any"
+              type="text"
               inputMode="decimal"
+              autoComplete="off"
               value={raw[key]}
               aria-invalid={invalid}
               aria-describedby={invalid ? "interval-error" : undefined}
-              onChange={(event) => update(key, event.target.value)}
+              onChange={(event) =>
+                update(key, sanitize(event.target.value, { negative: true, integer: false }))
+              }
             />
           </div>
         ))}
