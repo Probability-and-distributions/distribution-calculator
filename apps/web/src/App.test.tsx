@@ -86,3 +86,28 @@ it("cada estadístico va en su tarjeta con su fórmula", async () => {
   await waitFor(() => expect(mean.querySelector(".katex")).not.toBeNull());
   await waitFor(() => expect(mean.textContent).toMatch(/–?2$/));
 });
+
+it("al cambiar de distribución no muestra los números de la anterior mientras llega la nueva", async () => {
+  renderApp();
+  const mean = await screen.findByRole("region", { name: "Media" });
+  await waitFor(() => expect(mean.textContent).toMatch(/2$/));
+  let release = () => {};
+  fetchMock.mockImplementation((input) =>
+    String(input).includes("/gamma/")
+      ? new Promise((resolve) => {
+          release = () => resolve(json(evaluation("gamma")));
+        })
+      : respond(input),
+  );
+  fireEvent.click(screen.getByRole("link", { name: "Gamma" }));
+  await waitFor(() =>
+    expect(screen.getByRole("region", { name: "Media" }).textContent).toMatch(/–$/),
+  );
+  await waitFor(() =>
+    expect(fetchMock.mock.calls.some(([input]) => String(input).includes("/gamma/"))).toBe(true),
+  );
+  release();
+  await waitFor(() =>
+    expect(screen.getByRole("region", { name: "Media" }).textContent).toMatch(/2$/),
+  );
+});

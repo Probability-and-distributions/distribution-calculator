@@ -39,8 +39,10 @@
   background: var(--raised);
 }
 
+/* El ícono se oscurece cuando el círculo ya llegó. */
 .rail-item[aria-current="page"] {
   color: var(--bg);
+  transition-delay: 0.3s;
 }
 
 .rail-item[aria-current="page"] .rail-knob {

@@ -1,7 +1,7 @@
 import { distributions } from "@calc/distributions";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
-import { type CSSProperties, lazy, Suspense, useMemo, useRef, useState } from "react";
+import { type CSSProperties, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, fieldErrors, useDistributions, useEvaluate } from "./api.ts";
 import { Formula } from "./formula/Formula.tsx";
 import { cdfFormula, formulas, stdDevFormula } from "./formula/formulas.ts";
@@ -49,7 +49,14 @@ export function App() {
   const error = evaluation.error ?? infos.error;
   const fieldError = evaluation.error?.status === 400 ? evaluation.error : undefined;
   const serverErrors = fieldError ? fieldErrors(fieldError.details) : {};
-  const result = evaluation.data;
+  // Mientras llega la distribución nueva, la anterior no se muestra con el título nuevo.
+  const result = evaluation.data?.id === id ? evaluation.data : undefined;
+  // La curva de otra distribución no se transforma en esta: se dibuja de nuevo.
+  const drawn = useRef<string | undefined>(undefined);
+  const fresh = result !== undefined && drawn.current !== result.id;
+  useEffect(() => {
+    if (result) drawn.current = result.id;
+  });
   const status: Status = error ? "error" : result && !evaluation.isFetching ? "ready" : "loading";
   // Un 400 ya se muestra en sus campos. Lo demás es un fallo del servidor o de la red.
   const screenError =
@@ -58,11 +65,11 @@ export function App() {
         ? error.message
         : "No hay conexión con la API."
       : undefined;
-  const rawRange = result?.range ?? { from: 0, to: 1 };
+  const rawRange = result?.range ?? evaluation.data?.range ?? { from: 0, to: 1 };
   const rangeTarget = useMemo(() => [rawRange.from, rawRange.to], [rawRange.from, rawRange.to]);
-  const [from = 0, to = 1] = useTweened(rangeTarget, !dragging);
+  const [from = 0, to = 1] = useTweened(rangeTarget, !dragging && !fresh);
   const range = { from, to };
-  const series = useMorph(result?.series ?? EMPTY, !dragging);
+  const series = useMorph(result?.series ?? EMPTY, !dragging && !fresh);
 
   const titles = (info?.parameters as { properties?: Record<string, { title?: string }> })
     ?.properties;
@@ -100,6 +107,25 @@ export function App() {
       );
     },
     { dependencies: [id], scope: page },
+  );
+
+  // Cada curva nueva se dibuja de izquierda a derecha. Se anima un recorte y no los datos,
+  // así Recharts no vuelve a renderizar en cada cuadro.
+  useGSAP(
+    () => {
+      if (!fresh || reducedMotion()) return;
+      gsap.fromTo(
+        ".screen",
+        { clipPath: "inset(0% 100% 0% 0%)" },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          duration: 0.9,
+          ease: "power2.inOut",
+          clearProps: "clipPath",
+        },
+      );
+    },
+    { dependencies: [fresh], scope: page },
   );
 
   return (

@@ -14,9 +14,11 @@ type RailProps = { current: DistributionId; onSelect: (id: DistributionId) => vo
 export function Rail({ current, onSelect }: RailProps) {
   const nav = useRef<HTMLElement>(null);
   const tab = useRef<HTMLSpanElement>(null);
+  const dot = useRef<HTMLSpanElement>(null);
   const placed = useRef(false);
 
-  // La pestaña es una sola pieza que se desliza al ítem activo. Al cargar y al cambiar de tamaño, salta.
+  // La pestaña se desliza al ítem activo y su círculo se encoge en el camino.
+  // Al cargar y al cambiar de tamaño, salta.
   useGSAP(
     () => {
       const place = (slide: boolean) => {
@@ -24,9 +26,17 @@ export function Rail({ current, onSelect }: RailProps) {
         if (!item || !tab.current) return;
         gsap.set(tab.current, { width: item.offsetWidth, height: item.offsetHeight });
         const to = { x: item.offsetLeft, y: item.offsetTop };
-        if (slide && !reducedMotion()) {
-          gsap.to(tab.current, { ...to, duration: 0.5, ease: "power3.inOut", overwrite: true });
-        } else gsap.set(tab.current, to);
+        gsap.killTweensOf([tab.current, dot.current]);
+        if (!slide || reducedMotion()) {
+          gsap.set(tab.current, to);
+          gsap.set(dot.current, { scale: 1 });
+          return;
+        }
+        gsap
+          .timeline()
+          .to(tab.current, { ...to, duration: 0.55, ease: "power3.inOut" }, 0)
+          .to(dot.current, { scale: 0.4, duration: 0.22, ease: "power2.in" }, 0)
+          .to(dot.current, { scale: 1, duration: 0.4, ease: "power3.out" }, 0.28);
       };
       place(placed.current);
       placed.current = true;
@@ -55,7 +65,7 @@ export function Rail({ current, onSelect }: RailProps) {
   return (
     <nav ref={nav} className="rail" aria-label="Distribuciones">
       <span ref={tab} className="rail-tab" aria-hidden="true">
-        <span className="rail-tab-dot" />
+        <span ref={dot} className="rail-tab-dot" />
       </span>
       {order.map((id) => {
         const active = id === current;
