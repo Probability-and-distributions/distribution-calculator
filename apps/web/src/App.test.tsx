@@ -50,3 +50,15 @@ it("girar una perilla pide la distribución con el valor nuevo", async () => {
   });
   await waitFor(() => expect(evaluateCalls()).toBe(2));
 });
+
+it("la gamma no muestra el campo del percentil", async () => {
+  history.replaceState(null, "", "/gamma");
+  renderApp();
+  await screen.findByRole("spinbutton", { name: "α (forma)" });
+  expect(screen.queryByRole("spinbutton", { name: "Percentil" })).toBeNull();
+});
+
+it("la normal muestra el campo del percentil", async () => {
+  renderApp();
+  expect(await screen.findByRole("spinbutton", { name: "Percentil" })).toBeTruthy();
+});

@@ -51,3 +51,10 @@
   gap: var(--space-16);
   min-width: 0;
 }
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+  min-width: 0;
+}

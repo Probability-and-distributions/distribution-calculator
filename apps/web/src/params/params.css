@@ -60,3 +60,25 @@
   color: var(--alert-ink);
   font-size: var(--text-13);
 }
+
+.extra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.extra legend {
+  margin-bottom: var(--space-8);
+  padding: 0;
+  font-size: var(--text-15);
+}
+
+.extra-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+}

@@ -23,7 +23,14 @@ import "./screen.css";
 
 const GUIDE = { stroke: "rgb(255 255 255 / 0.45)", strokeDasharray: "4 4" };
 
-export function CdfScreen({ data, range, interval, percentile, summary }: ScreenProps) {
+export function CdfScreen({
+  data,
+  range,
+  interval,
+  probability,
+  percentile,
+  summary,
+}: ScreenProps) {
   // F(x₁) y F(x₂): su diferencia es el área sombreada de la PDF.
   const low = interval?.from === undefined ? 0 : cdfAt(data, interval.from);
   const high = interval?.to === undefined ? 1 : cdfAt(data, interval.to);
@@ -52,7 +59,8 @@ export function CdfScreen({ data, range, interval, percentile, summary }: Screen
               stroke={TRACE}
               strokeWidth={4}
               label={{
-                value: formatNumber(high - low),
+                // La altura dibujada sale de la serie. El número es el exacto de la API.
+                value: formatNumber(probability ?? high - low),
                 position: "right",
                 fill: "#e6edf3",
                 fontSize: 13,

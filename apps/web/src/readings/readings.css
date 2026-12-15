@@ -1,0 +1,36 @@
+.readings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.readings-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16) var(--space-48);
+  margin: 0;
+}
+
+/* El valor va antes en el DOM visual de la etiqueta, como un grabado del panel. */
+.reading {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.reading-value {
+  margin: 0;
+  font-size: var(--text-24);
+  line-height: 1.1;
+  /* Grabado: sombra clara abajo y oscura arriba. */
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
+}
+
+.reading-label {
+  color: var(--ink-soft);
+  font-size: var(--text-13);
+}
+
+.readings-result {
+  font-size: var(--text-18);
+  color: var(--ink);
+}

@@ -1,8 +1,12 @@
 import { distributions } from "@calc/distributions";
 import { useState } from "react";
-import { type EvaluateBody, fieldErrors, useDistributions, useEvaluate } from "./api.ts";
+import { fieldErrors, useDistributions, useEvaluate } from "./api.ts";
+import { formatNumber, intervalLabel } from "./format.ts";
+import { IntervalFields } from "./params/IntervalFields.tsx";
 import { ParamsPanel } from "./params/ParamsPanel.tsx";
+import { hasPercentile, PercentileField } from "./params/PercentileField.tsx";
 import { Rail } from "./rail/Rail.tsx";
+import { Readings } from "./readings/Readings.tsx";
 import { useDistributionId } from "./route.ts";
 import { CdfScreen } from "./screens/CdfScreen.tsx";
 import { PdfScreen } from "./screens/PdfScreen.tsx";
@@ -14,7 +18,15 @@ export function App() {
   const dist = distributions[id];
   const infos = useDistributions();
   const info = infos.data?.find((d) => d.id === id);
-  const [body, setBody] = useState<EvaluateBody | null>(null);
+  const [params, setParams] = useState<Record<string, number> | null>(null);
+  const [interval, changeInterval] = useState<{ from?: number; to?: number }>();
+  const [percentile, setPercentile] = useState<number>();
+  const withP = hasPercentile(id) && percentile !== undefined;
+  const body = params && {
+    params,
+    ...(interval && { interval }),
+    ...(withP && { percentile }),
+  };
   const [, setDragging] = useState(false);
   const evaluation = useEvaluate(id, body);
   const error = evaluation.error;
@@ -32,14 +44,23 @@ export function App() {
     range,
     interval: body?.interval,
     probability: result?.probability,
+    percentile:
+      withP && result?.percentileValue !== undefined
+        ? { p: (percentile ?? 0) / 100, x: result.percentileValue }
+        : undefined,
   };
+  const probabilityLine =
+    body?.interval && result?.probability !== undefined
+      ? `${intervalLabel(body.interval.from, body.interval.to)} = ${formatNumber(result.probability)}`
+      : undefined;
 
   return (
     <div className="page">
       <Rail
         current={id}
         onSelect={(next) => {
-          setBody(null);
+          setParams(null);
+          setPercentile(undefined);
           select(next);
         }}
       />
@@ -51,20 +72,25 @@ export function App() {
           </div>
         </header>
         <div className="instrument-grid">
-          {info && (
-            <ParamsPanel
-              key={id}
-              info={info}
-              serverErrors={serverErrors}
-              onValid={(params, dragging) => {
-                setDragging(dragging);
-                setBody({ params });
-              }}
-            />
-          )}
+          <div className="controls">
+            {info && (
+              <ParamsPanel
+                key={id}
+                info={info}
+                serverErrors={serverErrors}
+                onValid={(params, dragging) => {
+                  setDragging(dragging);
+                  setParams(params);
+                }}
+              />
+            )}
+            <IntervalFields onChange={changeInterval} />
+            {hasPercentile(id) && <PercentileField key={id} onChange={setPercentile} />}
+          </div>
           <div className="screens">
             <PdfScreen {...screen} summary={summary("Densidad", dist.name, shown, range)} />
             <CdfScreen {...screen} summary={summary("Acumulada", dist.name, shown, range)} />
+            <Readings stats={result?.stats} result={probabilityLine} />
           </div>
         </div>
       </main>
