@@ -1,4 +1,5 @@
 import type { Distribution } from "@calc/core";
+import erf from "@stdlib/math-base-special-erf";
 import { z } from "zod";
 
 const paramsSchema = z.object({
@@ -17,10 +18,9 @@ export const normal: Distribution<NormalParams> = {
   name: "Normal",
   support: "(-∞, ∞)",
   paramsSchema,
-  // El equipo Normal escribe la densidad.
-  pdf: () => 0,
-  // El equipo Normal escribe la acumulada con erf.
-  cdf: () => 0,
+  pdf: (x, { mu, sigma }) =>
+    Math.exp(-((x - mu) ** 2) / (2 * sigma ** 2)) / (sigma * Math.sqrt(2 * Math.PI)),
+  cdf: (x, { mu, sigma }) => (1 + erf((x - mu) / (sigma * Math.SQRT2))) / 2,
   mean: ({ mu }) => mu,
   variance: ({ sigma }) => sigma ** 2,
   defaultRange: ({ mu, sigma }) => ({ from: mu - 4 * sigma, to: mu + 4 * sigma }),
