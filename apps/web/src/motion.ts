@@ -7,13 +7,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 gsap.registerPlugin(Draggable, useGSAP);
 
 /** Solo se mueven la curva y las lecturas. Ver docs/diseno-web.md y el ADR 0012. */
-gsap.defaults({ ease: "power2.inOut", duration: 0.45 });
+gsap.defaults({ ease: "power3.out", duration: 0.6 });
 
 export const reducedMotion = () =>
   typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Lleva una lista de números a su nuevo valor en 0.45 s. Sin animar, o si cambia la longitud,
+ * Lleva una lista de números a su nuevo valor en 0.6 s. Sin animar, o si cambia la longitud,
  * devuelve el destino tal cual. El destino debe ser estable entre renders, con useMemo.
  * Si llega otro destino a la mitad, parte de donde va.
  */

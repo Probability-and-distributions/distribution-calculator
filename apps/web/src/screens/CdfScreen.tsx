@@ -18,6 +18,7 @@ import {
   INK_SOFT,
   type ScreenProps,
   ScreenTooltip,
+  STROKE,
   SURFACE,
   SYNC,
   WARM,
@@ -34,6 +35,7 @@ export function CdfScreen({
   interval,
   probability,
   percentile,
+  curve,
   summary,
 }: ScreenProps) {
   // F(x₁) y F(x₂): su diferencia es el área sombreada de la PDF.
@@ -50,7 +52,7 @@ export function CdfScreen({
           <YAxis width={Y_WIDTH} domain={[0, 1]} ticks={[0, 0.5, 1]} {...AXIS} />
           <Tooltip
             content={ScreenTooltip}
-            cursor={{ stroke: INK_SOFT, strokeDasharray: "3 3" }}
+            cursor={{ stroke: INK_SOFT, strokeOpacity: 0.5, strokeDasharray: "2 4" }}
             isAnimationActive={false}
           />
           {interval && <ReferenceLine y={low} {...GUIDE} />}
@@ -63,6 +65,7 @@ export function CdfScreen({
               ]}
               stroke={ACCENT}
               strokeWidth={3}
+              strokeLinecap="round"
               label={{
                 // La altura dibujada sale de la serie. El número es el exacto de la API.
                 value: formatNumber(probability ?? high - low),
@@ -92,9 +95,9 @@ export function CdfScreen({
           )}
           <Line
             dataKey="cdf"
-            type="linear"
+            type={curve}
             stroke={INK}
-            strokeWidth={1.5}
+            {...STROKE}
             dot={false}
             isAnimationActive={false}
             activeDot={{ r: 4, fill: INK, stroke: SURFACE, strokeWidth: 2 }}

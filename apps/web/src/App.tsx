@@ -1,9 +1,11 @@
 import { distributions } from "@calc/distributions";
-import { type CSSProperties, lazy, Suspense, useMemo, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
+import { type CSSProperties, lazy, Suspense, useMemo, useRef, useState } from "react";
 import { ApiError, fieldErrors, useDistributions, useEvaluate } from "./api.ts";
 import { Formula } from "./formula/Formula.tsx";
 import { cdfFormula, formulas, stdDevFormula } from "./formula/formulas.ts";
-import { useMorph, useTweened } from "./motion.ts";
+import { reducedMotion, useMorph, useTweened } from "./motion.ts";
 import { IntervalFields } from "./params/IntervalFields.tsx";
 import { INITIAL_PARAMS, ParamsPanel } from "./params/ParamsPanel.tsx";
 import { hasPercentile, PercentileField } from "./params/PercentileField.tsx";
@@ -12,6 +14,7 @@ import { Probability } from "./readings/Probability.tsx";
 import { Readings } from "./readings/Readings.tsx";
 import { useDistributionId } from "./route.ts";
 import { summary } from "./screens/summary.ts";
+import { playClick } from "./sound.ts";
 import { type Status, StatusLed } from "./status/StatusLed.tsx";
 import "./instrument.css";
 
@@ -69,6 +72,7 @@ export function App() {
   ]);
   const screen = {
     data: series,
+    curve: id === "uniform" ? ("linear" as const) : ("monotoneX" as const),
     range,
     interval: body?.interval,
     probability: result?.probability,
@@ -79,12 +83,33 @@ export function App() {
   };
   const tex = formulas[id];
 
+  // Al cambiar de distribución, lo nuevo entra en cascada mientras la curva se transforma.
+  // Al cargar no: el título debe verse de inmediato.
+  const page = useRef<HTMLDivElement>(null);
+  const loaded = useRef(false);
+  useGSAP(
+    () => {
+      if (!loaded.current || reducedMotion()) {
+        loaded.current = true;
+        return;
+      }
+      gsap.fromTo(
+        [".panel-body > *", ".card-head", ".stat"],
+        { autoAlpha: 0, y: 12 },
+        { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.04, clearProps: "all", overwrite: true },
+      );
+    },
+    { dependencies: [id], scope: page },
+  );
+
   return (
-    <div className="page">
+    <div ref={page} className="page">
       <aside className="panel">
         <Rail
           current={id}
           onSelect={(next) => {
+            if (next === id) return;
+            playClick();
             setParams(null);
             setPercentile(undefined);
             select(next);
@@ -154,6 +179,8 @@ export function App() {
         <Readings
           stats={result?.stats}
           formulas={{ mean: tex.mean, variance: tex.variance, stdDev: stdDevFormula }}
+          series={series}
+          range={range}
           animate={!dragging}
         />
       </main>

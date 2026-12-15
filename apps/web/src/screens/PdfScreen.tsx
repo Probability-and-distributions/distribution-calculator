@@ -17,6 +17,7 @@ import {
   INK_SOFT,
   type ScreenProps,
   ScreenTooltip,
+  STROKE,
   SURFACE,
   SYNC,
   WARM,
@@ -31,6 +32,7 @@ export function PdfScreen({
   range,
   interval,
   percentile,
+  curve,
   summary,
   error,
   onRetry,
@@ -54,31 +56,39 @@ export function PdfScreen({
       )}
       <ResponsiveContainer initialDimension={{ width: 640, height: 300 }}>
         <AreaChart data={rows} syncId={SYNC} margin={{ top: 24, right: 16, bottom: 0, left: 0 }}>
+          <defs>
+            <linearGradient id="pdf-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={INK} stopOpacity={0.16} />
+              <stop offset="100%" stopColor={INK} stopOpacity={0} />
+            </linearGradient>
+            <linearGradient id="band-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={ACCENT} stopOpacity={0.6} />
+              <stop offset="100%" stopColor={ACCENT} stopOpacity={0.12} />
+            </linearGradient>
+          </defs>
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="x" type="number" domain={[range.from, range.to]} {...AXIS} />
           <YAxis width={Y_WIDTH} tickCount={4} {...AXIS} />
           <Tooltip
             content={ScreenTooltip}
-            cursor={{ stroke: INK_SOFT, strokeDasharray: "3 3" }}
+            cursor={{ stroke: INK_SOFT, strokeOpacity: 0.5, strokeDasharray: "2 4" }}
             isAnimationActive={false}
           />
           <Area
             dataKey="pdf"
-            type="linear"
+            type={curve}
             stroke={INK}
-            strokeWidth={1.5}
-            fill={INK}
-            fillOpacity={0.05}
+            {...STROKE}
+            fill="url(#pdf-fill)"
             isAnimationActive={false}
             activeDot={{ r: 4, fill: INK, stroke: SURFACE, strokeWidth: 2 }}
           />
           {interval && (
             <Area
               dataKey="band"
-              type="linear"
+              type={curve}
               stroke="none"
-              fill={ACCENT}
-              fillOpacity={0.4}
+              fill="url(#band-fill)"
               isAnimationActive={false}
               activeDot={false}
               tooltipType="none"

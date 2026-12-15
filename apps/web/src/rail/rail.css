@@ -1,5 +1,6 @@
 /* Columna oscura del panel. El ítem activo toma el color del cuerpo y se une a él. */
 .rail {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
@@ -10,6 +11,7 @@
 
 .rail-item {
   position: relative;
+  z-index: 1;
   display: grid;
   place-items: center start;
   height: 64px;
@@ -39,30 +41,49 @@
 
 .rail-item[aria-current="page"] {
   color: var(--bg);
-  background: var(--surface);
 }
 
 .rail-item[aria-current="page"] .rail-knob {
+  background: none;
+}
+
+/* La pestaña viaja debajo de los ítems. Toma el color del cuerpo y lleva el círculo activo. */
+.rail-tab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center start;
+  padding-left: var(--space-4);
+  border-radius: 18px 0 0 18px;
+  background: var(--surface);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.rail-tab-dot {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-round);
   background: var(--accent);
 }
 
 /* Esquinas cóncavas arriba y abajo de la pestaña: así el riel fluye hacia el panel. */
-.rail-item[aria-current="page"]::before,
-.rail-item[aria-current="page"]::after {
+.rail-tab::before,
+.rail-tab::after {
   content: "";
   position: absolute;
   right: 0;
   width: 18px;
   height: 18px;
-  pointer-events: none;
 }
 
-.rail-item[aria-current="page"]::before {
+.rail-tab::before {
   bottom: 100%;
   background: radial-gradient(circle at 0 0, transparent 17.5px, var(--surface) 18px);
 }
 
-.rail-item[aria-current="page"]::after {
+.rail-tab::after {
   top: 100%;
   background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--surface) 18px);
 }
@@ -112,8 +133,14 @@
     border-radius: 18px 18px 0 0;
   }
 
-  .rail-item[aria-current="page"]::before,
-  .rail-item[aria-current="page"]::after,
+  .rail-tab {
+    place-items: center;
+    padding: 0;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .rail-tab::before,
+  .rail-tab::after,
   .rail-name {
     display: none;
   }
@@ -139,7 +166,8 @@
     border-radius: var(--radius-round);
   }
 
-  .rail-item[aria-current="page"] {
+  .rail-tab {
+    border-radius: var(--radius-round);
     background: none;
   }
 }

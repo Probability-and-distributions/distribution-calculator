@@ -9,6 +9,8 @@ export type ScreenProps = {
   interval?: { from?: number | undefined; to?: number | undefined } | undefined;
   probability?: number | undefined;
   percentile?: { p: number; x: number } | undefined;
+  /** La uniforme va recta para no inclinar sus escalones. Las demás, suavizadas. */
+  curve: "linear" | "monotoneX";
   summary: string;
 };
 
@@ -26,7 +28,8 @@ export const INK_SOFT = "#9BA1AB";
 export const ACCENT = "#8EA4D2";
 export const WARM = "#C9A66B";
 export const SURFACE = "#17191E";
-export const GRID = "rgb(236 237 239 / 0.07)";
+export const GRID = "rgb(236 237 239 / 0.05)";
+export const STROKE = { strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 export const SYNC = "dist";
 
 /** F(x) más cercano en la serie. La API ya calculó la acumulada en cada punto. */
