@@ -18,7 +18,7 @@ export const json = (body: unknown, status = 200) =>
 export const evaluation = (id: string) => ({
   id,
   params: {},
-  stats: { mean: 2, variance: 2, stdDev: 1.4142 },
+  stats: { mean: 2, variance: 2, stdDev: Math.SQRT2 },
   range: { from: 0, to: 10 },
   series: [
     { x: 0, pdf: 0, cdf: 0 },

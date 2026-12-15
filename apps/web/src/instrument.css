@@ -44,3 +44,10 @@
   gap: var(--space-32);
   align-items: start;
 }
+
+.screens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
