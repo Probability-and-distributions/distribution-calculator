@@ -2,19 +2,12 @@ import type { Point } from "@calc/core";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { Draggable } from "gsap/Draggable";
-import { Flip } from "gsap/Flip";
-import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-gsap.registerPlugin(Flip, Draggable, InertiaPlugin, useGSAP);
+gsap.registerPlugin(Draggable, useGSAP);
 
-/** Lenguaje de movimiento. Ver docs/diseno-web.md y el ADR 0012. */
-export const DUR = { short: 0.2, medium: 0.45, long: 0.9 } as const;
-export const STAGGER = 0.04;
-export const BOUNCE = "elastic.out(1, 0.6)";
-export const CHANGE = "power2.inOut";
-export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
-gsap.defaults({ ease: "power3.out", duration: DUR.medium });
+/** Solo se mueven la curva y las lecturas. Ver docs/diseno-web.md y el ADR 0012. */
+gsap.defaults({ ease: "power2.inOut", duration: 0.45 });
 
 export const reducedMotion = () =>
   typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -43,7 +36,6 @@ export function useTweened(target: number[], animate: boolean): number[] {
     const progress = { t: 0 };
     const tween = gsap.to(progress, {
       t: 1,
-      ease: CHANGE,
       onUpdate: () => {
         const next = from.map((f, i) => f + ((target[i] ?? f) - f) * progress.t);
         current.current = next;

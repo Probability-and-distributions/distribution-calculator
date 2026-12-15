@@ -14,14 +14,17 @@ export type ScreenProps = {
 
 /** Ejes y rejilla de las dos pantallas: mismo ancho de eje y para que se alineen al píxel. */
 export const AXIS = {
-  tick: { fill: "#8b949e", fontSize: 13 },
+  tick: { fill: "#4a5059", fontSize: 13 },
   axisLine: false,
   tickLine: false,
   tickFormatter: (v: number) => formatTick(v),
 } as const;
 export const Y_WIDTH = 56;
-export const TRACE = "#3be8d0";
-export const GRID = "rgb(255 255 255 / 0.08)";
+/** Sin colores luminosos: curva en tinta y el intervalo en el azul apagado del fondo. */
+export const INK = "#1e2126";
+export const INK_SOFT = "#4a5059";
+export const ACCENT = "#4c6cb3";
+export const GRID = "rgb(30 33 38 / 0.08)";
 export const SYNC = "dist";
 
 /** F(x) más cercano en la serie. La API ya calculó la acumulada en cada punto. */

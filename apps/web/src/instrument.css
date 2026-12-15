@@ -1,28 +1,28 @@
+/* Pantalla completa: el riel sobre el gradiente y el vidrio en el resto. */
 .page {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 16px;
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: var(--space-24);
+  min-height: 100dvh;
 }
 
-/* Cuerpo de aluminio mate con relieve. */
 .instrument {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  padding: var(--space-32);
-  border-radius: var(--radius-body);
-  background: var(--body);
-  box-shadow:
-    var(--relief),
-    inset 0 1px 0 rgb(255 255 255 / 0.8);
+  min-height: 100dvh;
+  padding: var(--space-32) var(--space-48) var(--space-32) var(--space-32);
+  border-radius: var(--radius-glass) 0 0 var(--radius-glass);
+  background: var(--glass);
+  backdrop-filter: blur(24px) saturate(1.2);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .instrument {
+    background: rgb(255 255 255 / 0.92);
+  }
 }
 
 .instrument-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-16);
   margin-bottom: var(--space-32);
 }
 
@@ -40,16 +40,10 @@
 
 .instrument-grid {
   display: grid;
+  flex: 1;
   grid-template-columns: 300px minmax(0, 1fr);
-  gap: var(--space-32);
-  align-items: start;
-}
-
-.screens {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  min-width: 0;
+  gap: var(--space-48);
+  min-height: 0;
 }
 
 .controls {
@@ -59,10 +53,24 @@
   min-width: 0;
 }
 
-/* Tableta: las perillas pasan arriba de las pantallas, en una fila. */
+/* Las gráficas llenan el alto: la PDF 3 partes y la CDF 2. */
+.screens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Tableta: los controles pasan arriba de las gráficas, en una fila. */
 @media (max-width: 1279px) {
+  .instrument {
+    padding: var(--space-24);
+  }
+
   .instrument-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-32);
   }
 
   .controls {
@@ -84,19 +92,17 @@
   }
 }
 
-/* Móvil: un solo flujo en el orden del boceto adaptado. El riel baja al pulgar. */
+/* Móvil: un solo flujo y el riel abajo, al alcance del pulgar. */
 @media (max-width: 767px) {
   .page {
     grid-template-columns: minmax(0, 1fr);
-    padding: var(--space-12) var(--space-12) 104px;
   }
 
   .instrument {
-    padding: var(--space-24) var(--space-16);
-    border-radius: 24px;
+    padding: var(--space-24) var(--space-16) 112px;
+    border-radius: 0;
   }
 
-  .instrument-grid,
   .controls,
   .screens {
     display: contents;
@@ -105,8 +111,13 @@
   .instrument-grid {
     display: flex;
     flex-direction: column;
-    align-items: stretch;
     gap: var(--space-24);
+  }
+
+  /* En la columna de móvil, el reparto de la fila de tableta estiraría el alto. */
+  .controls .params,
+  .controls .extra {
+    flex: none;
   }
 
   .screen-pdf {

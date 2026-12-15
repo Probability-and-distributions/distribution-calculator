@@ -9,12 +9,12 @@
 }
 
 .params-pending {
-  min-height: calc(var(--count) * 112px + (var(--count) - 1) * var(--space-24));
+  min-height: calc(var(--count) * 80px + (var(--count) - 1) * var(--space-24));
 }
 
 @media (max-width: 1279px) {
   .params-pending {
-    min-height: 112px;
+    min-height: 80px;
   }
 }
 
@@ -37,33 +37,28 @@
   font-size: var(--text-13);
 }
 
-/* Campo hundido en el panel. El bisel se ilumina al enfocar. */
 .param-field input {
   width: 100%;
   min-width: 0;
   height: 44px;
   padding: 0 var(--space-12);
-  border: 0;
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-field);
   font-size: var(--text-18);
-  background: #e6e8eb;
-  box-shadow:
-    inset 2px 2px 5px rgb(60 66 78 / 0.3),
-    inset -2px -2px 4px rgb(255 255 255 / 0.8);
-  transition: box-shadow 0.2s;
+  background: rgb(255 255 255 / 0.7);
+  transition: border-color 0.2s;
+}
+
+.param-field input:hover {
+  border-color: var(--ink-soft);
 }
 
 .param-field input:focus-visible {
-  box-shadow:
-    inset 2px 2px 5px rgb(60 66 78 / 0.3),
-    inset -2px -2px 4px rgb(255 255 255 / 0.8),
-    var(--focus);
+  border-color: var(--accent);
 }
 
 .param-field input[aria-invalid="true"] {
-  box-shadow:
-    inset 2px 2px 5px rgb(60 66 78 / 0.3),
-    inset 0 0 0 2px var(--alert-ink);
+  border-color: var(--alert-ink);
 }
 
 .param-error {

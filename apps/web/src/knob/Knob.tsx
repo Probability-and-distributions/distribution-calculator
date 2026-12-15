@@ -2,7 +2,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { Draggable } from "gsap/Draggable";
 import { type KeyboardEvent, useEffect, useRef } from "react";
-import { BOUNCE, reducedMotion } from "../motion.ts";
+import "../motion.ts";
 import "./knob.css";
 
 /** Grados de giro por cada paso. La perilla es un encoder: el valor sale del giro acumulado. */
@@ -48,24 +48,15 @@ export function Knob({ label, value, onChange, step, min, max }: KnobProps) {
     const settle = () => {
       dragging.current = false;
       emit(false);
-      // Rebote corto al soltar, como una perilla física.
-      if (!reducedMotion()) gsap.fromTo(dial.current, { scale: 0.94 }, { scale: 1, ease: BOUNCE });
     };
     const [drag] = Draggable.create(dial.current, {
       type: "rotation",
-      inertia: !reducedMotion(),
-      // La inercia es un gesto corto. Más larga, retrasa la petición que espera a que pare.
-      maxDuration: 0.6,
       ...(bounded && { snap: (r: number) => Math.round(r / DEG_PER_STEP) * DEG_PER_STEP }),
       onPress: () => {
         dragging.current = true;
       },
       onDrag: () => emit(true),
-      onThrowUpdate: () => emit(true),
-      onRelease: () => {
-        if (!drag?.tween?.isActive()) settle();
-      },
-      onThrowComplete: settle,
+      onRelease: settle,
     });
 
     const el = dial.current;

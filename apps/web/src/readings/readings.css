@@ -11,7 +11,7 @@
   margin: 0;
 }
 
-/* El valor va antes en el DOM visual de la etiqueta, como un grabado del panel. */
+/* La etiqueta chica va abajo del número grande. */
 .reading {
   display: flex;
   flex-direction: column-reverse;
@@ -21,8 +21,6 @@
   margin: 0;
   font-size: var(--text-24);
   line-height: 1.1;
-  /* Grabado: sombra clara abajo y oscura arriba. */
-  text-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
 }
 
 .reading-label {

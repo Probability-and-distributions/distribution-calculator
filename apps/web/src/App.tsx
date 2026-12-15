@@ -1,10 +1,8 @@
 import { distributions } from "@calc/distributions";
-import { useGSAP } from "@gsap/react";
-import { gsap } from "gsap";
-import { type CSSProperties, lazy, Suspense, useMemo, useRef, useState } from "react";
+import { type CSSProperties, lazy, Suspense, useMemo, useState } from "react";
 import { ApiError, fieldErrors, useDistributions, useEvaluate } from "./api.ts";
 import { formatNumber, intervalLabel } from "./format.ts";
-import { DUR, MOTION_OK, STAGGER, useMorph, useTweened } from "./motion.ts";
+import { useMorph, useTweened } from "./motion.ts";
 import { IntervalFields } from "./params/IntervalFields.tsx";
 import { INITIAL_PARAMS, ParamsPanel } from "./params/ParamsPanel.tsx";
 import { hasPercentile, PercentileField } from "./params/PercentileField.tsx";
@@ -33,7 +31,6 @@ const screensOff = (
 );
 
 export function App() {
-  const page = useRef<HTMLDivElement>(null);
   const [id, select] = useDistributionId();
   const dist = distributions[id];
   const infos = useDistributions();
@@ -66,52 +63,7 @@ export function App() {
   const [from = 0, to = 1] = useTweened(rangeTarget, !dragging);
   const range = { from, to };
   const series = useMorph(result?.series ?? EMPTY, !dragging);
-  const hasData = series.length > 0;
 
-  // Encendido: el cuerpo sube, el LED parpadea y una línea de escaneo cruza cada pantalla.
-  useGSAP(
-    () => {
-      gsap.matchMedia().add(MOTION_OK, () => {
-        gsap
-          .timeline()
-          .from(".instrument", { y: 12, opacity: 0 })
-          // repeat 4 con yoyo: parpadea dos veces y termina encendido.
-          .from(".status-led", { opacity: 0, repeat: 4, yoyo: true, duration: 0.08 }, "<0.1")
-          .fromTo(
-            ".screen-scan",
-            { xPercent: -100, opacity: 1 },
-            { xPercent: 100, opacity: 0, duration: DUR.long, stagger: STAGGER * 3 },
-            "<",
-          );
-      });
-    },
-    { scope: page },
-  );
-
-  // La primera curva se dibuja de izquierda a derecha.
-  useGSAP(
-    () => {
-      if (!hasData) return;
-      gsap.matchMedia().add(MOTION_OK, () => {
-        for (const path of gsap.utils.toArray<SVGPathElement>(
-          ".recharts-curve.recharts-area-curve, .recharts-curve.recharts-line-curve",
-        )) {
-          const length = path.getTotalLength?.() ?? 0;
-          if (!length) continue;
-          gsap.fromTo(
-            path,
-            { strokeDasharray: length, strokeDashoffset: length },
-            {
-              strokeDashoffset: 0,
-              duration: DUR.long,
-              clearProps: "strokeDasharray,strokeDashoffset",
-            },
-          );
-        }
-      });
-    },
-    { scope: page, dependencies: [hasData] },
-  );
   const titles = (info?.parameters as { properties?: Record<string, { title?: string }> })
     ?.properties;
   const shown = Object.entries(result?.params ?? {}).map(([name, value]): [string, number] => [
@@ -134,7 +86,7 @@ export function App() {
       : undefined;
 
   return (
-    <div ref={page} className="page">
+    <div className="page">
       <Rail
         current={id}
         onSelect={(next) => {

@@ -1,11 +1,10 @@
-/* Perilla del kit esqueuomórfico: anillo hundido, cuerpo con luz y LED cian. */
+/* Perilla plana: un aro fino y una marca. */
 .knob {
-  --size: 88px;
   position: relative;
   display: grid;
   place-items: center;
-  width: calc(var(--size) + 24px);
-  height: calc(var(--size) + 24px);
+  width: 80px;
+  height: 80px;
 }
 
 /* Muescas de α: una marca cada 36 grados. */
@@ -15,57 +14,30 @@
   inset: 0;
   border-radius: var(--radius-round);
   background: repeating-conic-gradient(var(--ink-soft) 0deg 1.5deg, transparent 1.5deg 36deg);
-  mask: radial-gradient(circle, transparent 50px, #000 51px, #000 55px, transparent 56px);
-}
-
-/* LED: encendido mientras la perilla tiene el foco o se arrastra. */
-.knob::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 6px;
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-round);
-  background: var(--body-shade);
-  transition:
-    background-color 0.2s,
-    box-shadow 0.2s;
-}
-
-.knob:focus-within::after,
-.knob:active::after {
-  background: var(--trace);
-  box-shadow: 0 0 8px 2px rgb(59 232 208 / 0.7);
+  mask: radial-gradient(circle, transparent 35px, #000 36px, #000 40px, transparent 41px);
 }
 
 .knob-ring {
   display: grid;
   place-items: center;
-  width: var(--size);
-  height: var(--size);
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-round);
-  background: linear-gradient(145deg, #c4c7cc, #eceef0);
-  box-shadow: var(--relief);
-  transition: box-shadow 0.2s;
+  transition: border-color 0.2s;
 }
 
 .knob-ring:hover {
-  box-shadow:
-    var(--relief),
-    0 0 0 3px rgb(255 255 255 / 0.55);
+  border-color: var(--ink-soft);
 }
 
 .knob-dial {
   position: relative;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   border-radius: var(--radius-round);
-  background: radial-gradient(circle at 35% 30%, #fbfbfc, #d4d7db 60%, #b9bdc3);
-  box-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 0.9),
-    0 3px 6px rgb(30 33 38 / 0.35),
-    0 0 0 2px #2a2e35;
+  background: #fff;
+  border: 1px solid var(--line);
   cursor: grab;
   touch-action: none;
 }
@@ -76,10 +48,10 @@
 
 .knob-mark {
   position: absolute;
-  top: 7px;
-  left: calc(50% - 1.5px);
-  width: 3px;
+  top: 6px;
+  left: calc(50% - 1px);
+  width: 2px;
   height: 12px;
-  border-radius: 2px;
+  border-radius: 1px;
   background: var(--ink);
 }

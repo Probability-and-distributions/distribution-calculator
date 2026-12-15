@@ -1,3 +1,5 @@
+import { configure } from "@testing-library/react";
+
 // jsdom no trae matchMedia. Las pruebas corren como con movimiento reducido, sin animaciones.
 const reduced = "(prefers-reduced-motion: reduce)";
 globalThis.matchMedia ??= (query: string) =>
@@ -17,4 +19,5 @@ globalThis.matchMedia ??= (query: string) =>
 await import("./screens/PdfScreen.tsx");
 await import("./screens/CdfScreen.tsx");
 
-export {};
+// Las pruebas de App montan toda la pantalla. Con la suite en paralelo, 1 s se queda corto.
+configure({ asyncUtilTimeout: 3000 });

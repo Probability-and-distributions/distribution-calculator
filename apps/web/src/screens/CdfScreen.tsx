@@ -10,18 +10,20 @@ import {
 } from "recharts";
 import { formatNumber } from "../format.ts";
 import {
+  ACCENT,
   AXIS,
   cdfAt,
   GRID,
+  INK,
+  INK_SOFT,
   type ScreenProps,
   ScreenTooltip,
   SYNC,
-  TRACE,
   Y_WIDTH,
 } from "./shared.tsx";
 import "./screen.css";
 
-const GUIDE = { stroke: "rgb(255 255 255 / 0.45)", strokeDasharray: "4 4" };
+const GUIDE = { stroke: INK_SOFT, strokeOpacity: 0.6, strokeDasharray: "4 4" };
 
 export function CdfScreen({
   data,
@@ -38,7 +40,6 @@ export function CdfScreen({
   return (
     <figure className="screen screen-cdf">
       <figcaption className="sr-only">{summary}</figcaption>
-      <div className="screen-scan" aria-hidden="true" />
       <ResponsiveContainer initialDimension={{ width: 640, height: 200 }}>
         <LineChart data={data} syncId={SYNC} margin={{ top: 16, right: 16, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke={GRID} />
@@ -46,7 +47,7 @@ export function CdfScreen({
           <YAxis width={Y_WIDTH} domain={[0, 1]} ticks={[0, 0.5, 1]} {...AXIS} />
           <Tooltip
             content={ScreenTooltip}
-            cursor={{ stroke: "rgb(255 255 255 / 0.4)" }}
+            cursor={{ stroke: INK_SOFT, strokeDasharray: "3 3" }}
             isAnimationActive={false}
           />
           {interval && <ReferenceLine y={low} {...GUIDE} />}
@@ -57,13 +58,13 @@ export function CdfScreen({
                 { x: bracketX, y: low },
                 { x: bracketX, y: high },
               ]}
-              stroke={TRACE}
-              strokeWidth={4}
+              stroke={ACCENT}
+              strokeWidth={3}
               label={{
                 // La altura dibujada sale de la serie. El número es el exacto de la API.
                 value: formatNumber(probability ?? high - low),
                 position: "right",
-                fill: "#e6edf3",
+                fill: INK,
                 fontSize: 13,
               }}
             />
@@ -89,11 +90,11 @@ export function CdfScreen({
           <Line
             dataKey="cdf"
             type="linear"
-            stroke={TRACE}
-            strokeWidth={2}
+            stroke={INK}
+            strokeWidth={1.5}
             dot={false}
             isAnimationActive={false}
-            activeDot={{ r: 4, fill: TRACE, stroke: "#161b22", strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: INK, stroke: "#fff", strokeWidth: 2 }}
           />
         </LineChart>
       </ResponsiveContainer>

@@ -10,7 +10,17 @@ import {
   YAxis,
 } from "recharts";
 import { formatNumber, intervalLabel } from "../format.ts";
-import { AXIS, GRID, type ScreenProps, ScreenTooltip, SYNC, TRACE, Y_WIDTH } from "./shared.tsx";
+import {
+  ACCENT,
+  AXIS,
+  GRID,
+  INK,
+  INK_SOFT,
+  type ScreenProps,
+  ScreenTooltip,
+  SYNC,
+  Y_WIDTH,
+} from "./shared.tsx";
 import "./screen.css";
 
 type PdfScreenProps = ScreenProps & { error?: string | undefined; onRetry: () => void };
@@ -34,7 +44,6 @@ export function PdfScreen({
   return (
     <figure className="screen screen-pdf">
       <figcaption className="sr-only">{summary}</figcaption>
-      <div className="screen-scan" aria-hidden="true" />
       {error && (
         <div className="screen-error" role="alert">
           <p>{error}</p>
@@ -50,26 +59,26 @@ export function PdfScreen({
           <YAxis width={Y_WIDTH} tickCount={4} {...AXIS} />
           <Tooltip
             content={ScreenTooltip}
-            cursor={{ stroke: "rgb(255 255 255 / 0.4)" }}
+            cursor={{ stroke: INK_SOFT, strokeDasharray: "3 3" }}
             isAnimationActive={false}
           />
           <Area
             dataKey="pdf"
             type="linear"
-            stroke={TRACE}
-            strokeWidth={2}
-            fill={TRACE}
-            fillOpacity={0.15}
+            stroke={INK}
+            strokeWidth={1.5}
+            fill={INK}
+            fillOpacity={0.06}
             isAnimationActive={false}
-            activeDot={{ r: 4, fill: TRACE, stroke: "#161b22", strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: INK, stroke: "#fff", strokeWidth: 2 }}
           />
           {interval && (
             <Area
               dataKey="band"
               type="linear"
               stroke="none"
-              fill={TRACE}
-              fillOpacity={0.4}
+              fill={ACCENT}
+              fillOpacity={0.35}
               isAnimationActive={false}
               activeDot={false}
               tooltipType="none"
@@ -83,7 +92,7 @@ export function PdfScreen({
               label={{
                 value: `${intervalLabel(interval.from, interval.to)} = ${formatNumber(probability)}`,
                 position: "insideTop",
-                fill: "#e6edf3",
+                fill: INK,
                 fontSize: 13,
                 offset: -24,
               }}
@@ -92,12 +101,12 @@ export function PdfScreen({
           {percentile && (
             <ReferenceLine
               x={percentile.x}
-              stroke={TRACE}
-              strokeDasharray="4 4"
+              stroke={ACCENT}
+              strokeWidth={1.5}
               label={{
                 value: `x = ${formatNumber(percentile.x)}`,
                 position: "top",
-                fill: "#e6edf3",
+                fill: INK,
                 fontSize: 13,
               }}
             />
