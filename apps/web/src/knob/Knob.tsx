@@ -54,6 +54,8 @@ export function Knob({ label, value, onChange, step, min, max }: KnobProps) {
     const [drag] = Draggable.create(dial.current, {
       type: "rotation",
       inertia: true,
+      // La inercia es un gesto corto. Más larga, retrasa la petición que espera a que pare.
+      maxDuration: 0.6,
       ...(bounded && { snap: (r: number) => Math.round(r / DEG_PER_STEP) * DEG_PER_STEP }),
       onPress: () => {
         dragging.current = true;
