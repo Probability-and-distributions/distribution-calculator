@@ -7,7 +7,7 @@
 
 ## Contexto
 
-El front se diseña como un instrumento de laboratorio. Las perillas son los parámetros y las pantallas son las gráficas. El diseño está en [docs/diseno-web.md](../diseno-web.md). Para que el instrumento no se sienta rígido, las piezas se mueven como objetos físicos: la perilla gira con inercia y la de alpha encaja en cada muesca. El círculo activo del riel viaja al nuevo ítem, y la curva pasa de su forma vieja a la nueva.
+El front usa perillas para los parámetros. El diseño está en [docs/diseno-web.md](../diseno-web.md). Hay dos movimientos: la perilla se gira arrastrando, y la de alpha encaja en cada muesca. La curva y las lecturas pasan de su valor viejo al nuevo. En la revisión del diseño del 14 de diciembre de 2026 se descartaron la inercia, los rebotes, el encendido y la animación del riel.
 
 El [ADR 0005](0005-front-react.md) fija React, Recharts, React Hook Form y TanStack Query. No dice nada del movimiento.
 
@@ -15,29 +15,29 @@ El [ADR 0005](0005-front-react.md) fija React, Recharts, React Hook Form y TanSt
 
 | Opción | Resultado | Razón |
 | --- | --- | --- |
-| Solo CSS, con `transition` y `@keyframes` | Descartada | No cuesta peso. No da arrastre con inercia ni encaje en muescas, y no puede interpolar los 200 puntos de la serie. Habría que escribir a mano el arrastre, la inercia y el cambio de posición del riel. |
-| GSAP con los plugins Flip, Draggable e Inertia | Elegida | Draggable con `type: "rotation"` e `inertia: true` da la perilla sin código propio. Flip mueve el círculo del riel. Un tween sobre un objeto interpola la serie. `gsap.matchMedia()` apaga todo con movimiento reducido. |
+| Solo CSS, con `transition` y `@keyframes` | Descartada | No cuesta peso. No da el giro por arrastre ni el encaje en muescas, y no puede interpolar los 200 puntos de la serie. Habría que escribir a mano el arrastre y la interpolación. |
+| GSAP con el plugin Draggable | Elegida | Draggable con `type: "rotation"` y `snap` da la perilla sin código propio. Un tween sobre un objeto interpola la serie y las lecturas. |
 
 ### Qué dicen los datos
 
 | Paquete | Peso minificado con gzip |
 | --- | --- |
 | `gsap` 3.15.1, solo el núcleo | 28 495 bytes |
-| `gsap` 3.15.1 con Flip, Draggable e InertiaPlugin | 51 473 bytes |
+| `gsap` 3.15.1 con Draggable | 41 389 bytes |
 
-Medición propia el 14 de diciembre de 2026. Se empaquetó con esbuild minificado y se comprimió con `gzip -9`. La meta del front es 260 kB de JavaScript inicial con gzip, así que GSAP con sus plugins ocupa cerca de una quinta parte.
+Medición propia el 14 de diciembre de 2026. Se empaquetó con esbuild minificado y se comprimió con `gzip -9`. La meta del front es 260 kB de JavaScript inicial con gzip, así que GSAP con Draggable ocupa cerca de una sexta parte.
 
 La licencia de `gsap` en npm es la "Standard 'no charge' license" de [gsap.com/standard-license](https://gsap.com/standard-license). No es una licencia de código abierto como MIT.
 
 ## Decisión
 
-El front usa `gsap` y `@gsap/react`, con los plugins Flip, Draggable e InertiaPlugin. Todo el movimiento se crea con `useGSAP`, que lo limpia al desmontar, y dentro de `gsap.matchMedia()`. Con `prefers-reduced-motion: reduce` no hay encendido, rebote, inercia ni transformación de la curva. No se usa ScrollTrigger.
+El front usa `gsap` y `@gsap/react`, con el plugin Draggable. El movimiento se crea con `useGSAP` o se limpia al desmontar. Con `prefers-reduced-motion: reduce` la curva y las lecturas cambian directo. No se usan ScrollTrigger, Flip ni Inertia.
 
 ## Consecuencias
 
-**Buenas.** La perilla, el riel y la curva se mueven sin código propio de arrastre ni de interpolación. Un solo lenguaje de movimiento, fijado con `gsap.defaults()`, vale para todo el front.
+**Buenas.** La perilla y la curva se mueven sin código propio de arrastre ni de interpolación.
 
-**Malas.** Agrega unos 51 kB con gzip al JavaScript inicial. La licencia no es de código abierto, así que hay que revisarla si el proyecto cambia de uso.
+**Malas.** Agrega unos 41 kB con gzip al JavaScript inicial. La licencia no es de código abierto, así que hay que revisarla si el proyecto cambia de uso.
 
 **Neutras.** Recharts sigue con `isAnimationActive={false}`. El movimiento de la curva lo hace GSAP.
 

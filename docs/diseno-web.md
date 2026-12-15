@@ -26,16 +26,14 @@ Fuera de alcance: tema oscuro o claro adicional, gradiente vivo, router, crear c
 
 ## Concepto
 
-Un instrumento de laboratorio, como un osciloscopio de mesa.
+Un instrumento de medición sobrio que ocupa toda la pantalla. Las perillas son los parámetros: girar μ desplaza la curva y girar σ la ensancha. Las gráficas son el área principal.
 
-| Pieza física | Función |
-| --- | --- |
-| Perilla | Un parámetro. Girar μ desplaza la curva, girar σ la ensancha |
-| Pantalla oscura empotrada | La gráfica. PDF arriba y CDF abajo |
-| LED con texto | Estado: Listo, Calculando o Error |
-| Grabado en el panel | Las lecturas de media, varianza y desviación estándar |
+Revisión del 14 de diciembre de 2026: Jesús rechazó la primera versión. Le pareció una tarjeta flotante con colores luminosos, cajas oscuras, cards con relieve, un LED de estado y demasiada animación. Esta sección y las siguientes ya describen la dirección aprobada después de esa revisión.
 
-Tres materiales: gradiente de feralui al fondo, vidrio solo en el riel y aluminio claro con relieve en el cuerpo.
+Dos materiales:
+
+1. **Lienzo:** el gradiente azul llena la pantalla y se ve a través de todo.
+2. **Vidrio:** una sola superficie clara y translúcida, de borde a borde, con el contenido encima. No hay cards: los bloques se separan con espacio.
 
 ## Qué se toma de cada referencia
 
@@ -43,18 +41,18 @@ Tres materiales: gradiente de feralui al fondo, vidrio solo en el riel y alumini
 | --- | --- |
 | Boceto de Jesús | Parámetros a la izquierda, PDF arriba, CDF abajo y lecturas en una línea. Los sliders del boceto están tachados |
 | GeneX | La PDF es el bloque grande. Bloques de distinto tamaño y mucho aire |
-| Personal Finance | Marcadores sobre la curva con su valor al lado. Tramo resaltado dentro de la gráfica. Pantalla oscura en panel claro |
+| Personal Finance | Marcadores sobre la curva con su valor al lado. Tramo resaltado dentro de la gráfica |
 | Channel Analytics | Número grande con etiqueta chica abajo. Menú angosto que no compite |
 | Riel de Pierre Sù | Píldora de vidrio con borde claro. El círculo activo sobresale |
 | Riel verde y apps de casa | El ítem activo se une al cuerpo con un radio invertido |
 | Botón con menú | Círculo activo con volumen y brillo interno. Nombre en un panel flotante |
-| Kit esqueuomórfico | Perilla con anillo, marca y LED cian. Escala solo en α. Interruptor en píldora. Botones que se hunden |
+| Kit esqueuomórfico | La idea de la perilla con marca y la escala solo en α. El relieve y el LED se descartaron en la revisión |
 
 ```text
  ╭─────╮
  │ ▁▔▁ │  uniforme                ┌─ perilla de σ ───────────────┐
  │     │                          │      ╭────────╮      ●       │
- │ ╭───┴──────────────╮           │    ╭─┤   ▮    ├─╮    LED     │
+ │ ╭───┴──────────────╮           │    ╭─┤   ▮    ├─╮            │
  │ │ ◉ ⌒              │ cuerpo    │    │ │ ╭────╮ │ │            │
  │ ╰───┬──────────────╯           │    │ │ ╰────╯ │ │            │
  │ ╲_  │  exponencial             │    ╰─┤        ├─╯            │
@@ -66,31 +64,42 @@ Tres materiales: gradiente de feralui al fondo, vidrio solo en el riel y alumini
 
 ## Sistema visual
 
-Color. Valores medidos con `check_palette.py` sobre `--body`:
+Color. El contraste se midió sobre el vidrio en su peor caso, encima de `#1E50A2`:
 
 | Token | Valor | Uso | Contraste |
 | --- | --- | --- | --- |
-| `--body` | `#D9DBDE` | Cuerpo | |
-| `--body-shade` | `#B8BBC0` | Relieves | |
-| `--ink` | `#1E2126` | Texto | 11.64 a 1 |
-| `--ink-soft` | `#4A5059` | Etiquetas | 5.86 a 1 |
-| `--screen` | `#161B22` | Pantallas | |
-| `--trace` | `#3BE8D0` | Curva y LED, solo sobre `--screen` | 11.24 a 1 sobre `--screen` |
-| `--trace-ink` | `#00665B` | Acento como texto | 4.96 a 1. El propuesto `#00776A` daba 3.94 |
-| `--alert` | `#D6343A` | LED de error | |
-| `--alert-ink` | `#B3262C` | Mensaje de error | 4.69 a 1. `#D6343A` daba 3.43 |
+| `--glass` | blanco al 80% con desenfoque | Superficie de trabajo | |
+| `--ink` | `#1E2126` | Texto y curva | 11.68 a 1 |
+| `--ink-soft` | `#4A5059` | Etiquetas y ejes | 5.88 a 1 |
+| `--accent` | `#4C6CB3` | Área del intervalo y marcas, sale del gradiente | 3.70 a 1, no es texto |
+| `--alert-ink` | `#B3262C` | Mensaje de error | 4.70 a 1 |
+| `--bg-deep`, `--bg-mid`, `--bg-light` | `#1E50A2`, `#4C6CB3`, `#A0D8EF` | Gradiente | |
+
+Nada luminoso: sin neón, sin cian y sin fondos negros.
 
 Tipografía: Switzer desde la API de Fontshare, pesos 400 y 600, escala 13, 15, 18, 24 y 40 px, números tabulares. Nunca archivos de fuente en el repo, por la licencia FFL.
 
-Espaciado en múltiplos de 4. Relieve con dos sombras y un degradado, sin imágenes. Radios con jerarquía: cuerpo grande, pantalla mediana, controles redondos.
+Gráficas: Recharts directo sobre el vidrio, sin caja. La curva es una línea `--ink` de 1.5 px sobre un área gris muy suave. El intervalo se sombrea con `--accent`. Las guías son líneas punteadas en `--ink-soft`.
 
-Íconos: solo la silueta SVG de cada curva en el riel. Sin librería de íconos.
+Perillas: planas y finas, con un aro de 1 px, una marca y su campo numérico al lado. Sin sombra, sin relieve y sin LED.
+
+Espaciado en múltiplos de 4. Íconos: solo la silueta SVG de cada curva en el riel.
 
 ## Layout
 
-- Escritorio, 1280 px o más: riel vertical, perillas a la izquierda, PDF y CDF a la derecha en proporción 3 a 2, lecturas en una línea debajo.
-- Tableta, de 768 a 1279 px: perillas en una fila arriba de las pantallas. Riel vertical.
-- Móvil, menos de 768 px: riel como barra inferior. Orden: nombre y LED, PDF, lecturas, perillas, CDF, intervalo y percentil.
+```text
+┌──────┬──────────────────────────────────────────────────────┐
+│ riel │ Normal  [0, ∞)                                       │
+│      │  μ ◯ [0]        PDF, unos 60% del alto               │
+│      │  σ ◯ [1]                                             │
+│      │  Intervalo      CDF, unos 40%                        │
+│      │  Percentil      Media   Varianza   Desv. estándar    │
+└──────┴──────────────────────────────────────────────────────┘
+```
+
+- Escritorio, 1280 px o más: el riel a la izquierda, sobre el gradiente. El vidrio ocupa el resto de la ventana. Los controles van en una columna y las gráficas crecen hasta llenar el alto.
+- Tableta, de 768 a 1279 px: los controles pasan arriba de las gráficas, en una fila.
+- Móvil, menos de 768 px: el riel va como barra inferior. Orden: nombre, PDF, lecturas, perillas, CDF, intervalo y percentil.
 
 ## Cómo se construye: front limpio sin sobreingeniería
 
@@ -105,11 +114,10 @@ Regla: lo que ya da la plataforma o una dependencia fijada no se reescribe.
 | Validación | React Hook Form con `zodResolver(distributions[id].paramsSchema)` y `z.config(z.locales.es())` | Esquemas duplicados |
 | Tooltip sincronizado | `syncId` de Recharts | Tooltip propio |
 | Intervalo y percentil en gráfica | `ReferenceArea`, `ReferenceLine` y `ReferenceDot` de Recharts | SVG propio |
-| Perilla | Draggable de GSAP con `inertia` y `snap` | Cálculo propio de ángulos |
-| Cambio del riel | Flip de GSAP | |
+| Perilla | Draggable de GSAP con `snap` en α | Cálculo propio de ángulos |
 | Transformación de la curva | Un tween de un progreso de 0 a 1 que mezcla la serie vieja con la nueva | Librería de interpolación |
 | Formato | `Intl.NumberFormat("es-MX", { maximumFractionDigits: 4 })` | Librería de formato |
-| Fondo | `StaticGradient.tsx` de feralui, de 3 kB | El motor de 452 kB |
+| Fondo | Gradiente en CSS con los colores de feralui y grano en SVG | Copiar el código exportado, sin licencia encontrada |
 
 Atajo con límite conocido: el front importa `distributions[id].paramsSchema` desde `@calc/distributions`. El esquema vive en el mismo archivo que las fórmulas, así que su código entra al bundle aunque el front nunca lo llame. Se mide en el paso de rendimiento. Si pesa, se pide a los equipos separar el esquema en su propio archivo.
 
@@ -133,7 +141,9 @@ status/StatusLed.tsx
 
 ## Movimiento
 
-`gsap.defaults()` con `power3.out`. Duraciones 0.2, 0.45 y 0.9 s. Escalonado 0.04 s. Rebote de controles `elastic.out(1, 0.6)`. Momento principal: el encendido, de menos de 1.2 s, sin bloquear los controles. Todo dentro de `gsap.matchMedia()`. Con movimiento reducido los cambios son directos. Mientras se arrastra, la curva y las lecturas cambian sin animación.
+Solo dos cosas se mueven: la curva pasa de su forma vieja a la nueva en 0.45 s con `power2.inOut`, y las lecturas cuentan hasta su valor nuevo. Mientras se arrastra una perilla, las dos cambian directo. Con movimiento reducido, nada se anima.
+
+No hay encendido al cargar, línea de escaneo, rebotes, inercia ni animación del riel. El estado no se ve: se anuncia a los lectores de pantalla. Un error se muestra dentro del área de la gráfica, con el botón "Reintentar".
 
 ## Estado real de la API
 
