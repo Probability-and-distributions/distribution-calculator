@@ -12,8 +12,8 @@ import "./params.css";
 type Params = Record<string, number>;
 type PropertySchema = { title?: string; type?: string; minimum?: number; maximum?: number };
 
-// Los esquemas no traen valor por defecto. Valores acordados con el comité de integración.
-const INITIAL_PARAMS: Record<DistributionId, Params> = {
+// Los esquemas no traen valor por defecto. Valores confirmados al revisar el plan del front.
+export const INITIAL_PARAMS: Record<DistributionId, Params> = {
   uniform: { a: 0, b: 1 },
   normal: { mu: 0, sigma: 1 },
   exponential: { lambda: 1 },

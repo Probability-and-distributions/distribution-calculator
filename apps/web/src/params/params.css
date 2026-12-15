@@ -8,6 +8,16 @@
   min-width: 0;
 }
 
+.params-pending {
+  min-height: calc(var(--count) * 112px + (var(--count) - 1) * var(--space-24));
+}
+
+@media (max-width: 1279px) {
+  .params-pending {
+    min-height: 112px;
+  }
+}
+
 .param {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

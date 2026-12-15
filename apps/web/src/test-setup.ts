@@ -11,3 +11,10 @@ globalThis.matchMedia ??= (query: string) =>
     removeListener: () => {},
     dispatchEvent: () => false,
   }) as MediaQueryList;
+
+// Las pantallas se cargan con lazy. Transformar Recharts tarda más de 1 s la primera vez,
+// así que se precargan para que las esperas de las pruebas no venzan.
+await import("./screens/PdfScreen.tsx");
+await import("./screens/CdfScreen.tsx");
+
+export {};

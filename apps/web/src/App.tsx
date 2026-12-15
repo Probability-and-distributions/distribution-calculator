@@ -1,23 +1,36 @@
 import { distributions } from "@calc/distributions";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
-import { useMemo, useRef, useState } from "react";
+import { type CSSProperties, lazy, Suspense, useMemo, useRef, useState } from "react";
 import { ApiError, fieldErrors, useDistributions, useEvaluate } from "./api.ts";
 import { formatNumber, intervalLabel } from "./format.ts";
 import { DUR, MOTION_OK, STAGGER, useMorph, useTweened } from "./motion.ts";
 import { IntervalFields } from "./params/IntervalFields.tsx";
-import { ParamsPanel } from "./params/ParamsPanel.tsx";
+import { INITIAL_PARAMS, ParamsPanel } from "./params/ParamsPanel.tsx";
 import { hasPercentile, PercentileField } from "./params/PercentileField.tsx";
 import { Rail } from "./rail/Rail.tsx";
 import { Readings } from "./readings/Readings.tsx";
 import { useDistributionId } from "./route.ts";
-import { CdfScreen } from "./screens/CdfScreen.tsx";
-import { PdfScreen } from "./screens/PdfScreen.tsx";
 import { summary } from "./screens/summary.ts";
 import { type Status, StatusLed } from "./status/StatusLed.tsx";
 import "./instrument.css";
 
 const EMPTY: never[] = [];
+
+// Recharts pesa más que el resto del front. Las pantallas llegan en su propio archivo
+// y mientras tanto se ven apagadas, con su alto reservado.
+const PdfScreen = lazy(() =>
+  import("./screens/PdfScreen.tsx").then((m) => ({ default: m.PdfScreen })),
+);
+const CdfScreen = lazy(() =>
+  import("./screens/CdfScreen.tsx").then((m) => ({ default: m.CdfScreen })),
+);
+const screensOff = (
+  <>
+    <div className="screen screen-pdf" />
+    <div className="screen screen-cdf" />
+  </>
+);
 
 export function App() {
   const page = useRef<HTMLDivElement>(null);
@@ -140,7 +153,7 @@ export function App() {
         </header>
         <div className="instrument-grid">
           <div className="controls">
-            {info && (
+            {info ? (
               <ParamsPanel
                 key={id}
                 info={info}
@@ -150,6 +163,12 @@ export function App() {
                   setParams(params);
                 }}
               />
+            ) : (
+              // Reserva el alto del panel mientras llega la lista, para que nada salte.
+              <div
+                className="params params-pending"
+                style={{ "--count": Object.keys(INITIAL_PARAMS[id]).length } as CSSProperties}
+              />
             )}
             <IntervalFields onChange={changeInterval} />
             {hasPercentile(id) && (
@@ -157,16 +176,18 @@ export function App() {
             )}
           </div>
           <div className="screens">
-            <PdfScreen
-              {...screen}
-              summary={summary("Densidad", dist.name, shown, range)}
-              error={screenError}
-              onRetry={() => {
-                infos.refetch();
-                evaluation.refetch();
-              }}
-            />
-            <CdfScreen {...screen} summary={summary("Acumulada", dist.name, shown, range)} />
+            <Suspense fallback={screensOff}>
+              <PdfScreen
+                {...screen}
+                summary={summary("Densidad", dist.name, shown, range)}
+                error={screenError}
+                onRetry={() => {
+                  infos.refetch();
+                  evaluation.refetch();
+                }}
+              />
+              <CdfScreen {...screen} summary={summary("Acumulada", dist.name, shown, range)} />
+            </Suspense>
             <Readings stats={result?.stats} result={probabilityLine} animate={!dragging} />
           </div>
         </div>
