@@ -120,6 +120,14 @@
     flex: none;
   }
 
+  .controls .params {
+    order: 3;
+  }
+
+  .controls .extra {
+    order: 5;
+  }
+
   .screen-pdf {
     order: 1;
   }
@@ -128,15 +136,8 @@
     order: 2;
   }
 
-  .params {
-    order: 3;
-  }
-
   .screen-cdf {
     order: 4;
   }
 
-  .extra {
-    order: 5;
-  }
 }
