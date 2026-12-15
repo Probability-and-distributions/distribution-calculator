@@ -161,7 +161,7 @@ status/StatusLed.tsx
 
 La curva pasa de su forma vieja a la nueva en 0.6 s con `power3.out`, y los estadísticos cuentan hasta su valor nuevo. Mientras se arrastra una perilla, los dos cambian directo.
 
-Al cambiar de distribución, la pestaña del riel se desliza al ítem nuevo en 0.5 s. El contenido del panel, los encabezados de las tarjetas y los estadísticos entran en cascada. Suena un "toc" de 90 ms, sintetizado con Web Audio, sin archivos de sonido. Al cargar la página nada entra animado, para que el título se vea de inmediato.
+Al cambiar de distribución, la pestaña del riel se desliza al ítem nuevo en 0.55 s y su círculo se encoge al 40% en el camino. La curva nueva no se transforma desde la anterior: se dibuja de izquierda a derecha en 0.9 s con un recorte `clip-path`, que no hace renderizar a Recharts en cada cuadro. Mientras llega, no se muestran los números de la distribución anterior. El contenido del panel, los encabezados de las tarjetas y los estadísticos entran en cascada. Suena un "toc" de 90 ms, sintetizado con Web Audio, sin archivos de sonido. Al cargar la página nada entra animado, para que el título se vea de inmediato.
 
 Con movimiento reducido, nada se anima. El sonido sí suena, porque no es movimiento.
 
