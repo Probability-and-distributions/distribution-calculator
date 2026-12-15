@@ -28,7 +28,7 @@
 }
 
 .knob-ring:hover {
-  border-color: var(--ink-soft);
+  border-color: var(--accent);
 }
 
 .knob-dial {
@@ -36,8 +36,8 @@
   width: 56px;
   height: 56px;
   border-radius: var(--radius-round);
-  background: #fff;
-  border: 1px solid var(--line);
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
   cursor: grab;
   touch-action: none;
 }
@@ -53,5 +53,5 @@
   width: 2px;
   height: 12px;
   border-radius: 1px;
-  background: var(--ink);
+  background: var(--accent);
 }

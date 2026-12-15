@@ -1,34 +1,121 @@
-.readings {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
+/* Tres tarjetas: nombre arriba, fórmula a la derecha y el valor grande abajo. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-24);
 }
 
-.readings-line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-16) var(--space-48);
-  margin: 0;
+.stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label formula"
+    "value value";
+  align-items: start;
+  gap: var(--space-24) var(--space-12);
+  padding: var(--space-24);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: linear-gradient(180deg, var(--raised), var(--surface) 70%);
 }
 
-/* La etiqueta chica va abajo del número grande. */
-.reading {
-  display: flex;
-  flex-direction: column-reverse;
-}
-
-.reading-value {
-  margin: 0;
-  font-size: var(--text-24);
-  line-height: 1.1;
-}
-
-.reading-label {
+.stat-label {
+  grid-area: label;
   color: var(--ink-soft);
   font-size: var(--text-13);
 }
 
-.readings-result {
-  font-size: var(--text-18);
-  color: var(--ink);
+.stat-formula {
+  grid-area: formula;
+  color: var(--accent);
+}
+
+.stat-value {
+  grid-area: value;
+  overflow-wrap: anywhere;
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* La pieza del intervalo cruza el borde inferior de la densidad. */
+.probability {
+  position: absolute;
+  z-index: 2;
+  right: var(--space-32);
+  bottom: -36px;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    "label formula"
+    "value value";
+  align-items: baseline;
+  gap: var(--space-4) var(--space-16);
+  min-width: 260px;
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-piece);
+  color: var(--bg);
+  background: var(--accent);
+  box-shadow: 0 0 0 6px var(--bg);
+}
+
+.probability-label {
+  grid-area: label;
+  font-size: var(--text-13);
+  font-weight: 600;
+}
+
+.probability-formula {
+  grid-area: formula;
+  justify-self: end;
+  color: inherit;
+  font-size: var(--text-13);
+}
+
+.probability-value {
+  grid-area: value;
+  font-size: var(--text-40);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.probability-empty {
+  display: block;
+  max-width: 260px;
+  color: var(--ink-soft);
+  border: 1px dashed var(--line-strong);
+  background: var(--surface);
+}
+
+@media (max-width: 1023px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
+  }
+
+  .stat {
+    grid-template-areas:
+      "label formula"
+      "value formula";
+    gap: var(--space-8) var(--space-12);
+    align-items: center;
+    padding: var(--space-16) var(--space-24);
+  }
+
+  .stat-value {
+    font-size: 32px;
+  }
+}
+
+/* Móvil: la pieza queda dentro de su tarjeta, bajo la gráfica, para no taparla. */
+@media (max-width: 767px) {
+  .probability {
+    position: static;
+    min-width: 0;
+    max-width: none;
+    margin-left: var(--space-8);
+    box-shadow: none;
+  }
 }

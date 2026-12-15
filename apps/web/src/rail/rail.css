@@ -1,34 +1,23 @@
-/* Píldora de vidrio sobre el gradiente. El ítem activo es un círculo blanco. */
+/* Columna oscura del panel. El ítem activo toma el color del cuerpo y se une a él. */
 .rail {
-  position: sticky;
-  top: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
-  align-self: start;
-  margin: var(--space-32) var(--space-16);
-  padding: var(--space-8);
-  border: 1px solid rgb(255 255 255 / 0.5);
-  border-radius: var(--radius-round);
-  background: rgb(255 255 255 / 0.18);
-  backdrop-filter: blur(18px);
-}
-
-@supports not (backdrop-filter: blur(1px)) {
-  .rail {
-    background: rgb(30 80 162 / 0.9);
-  }
+  gap: var(--space-8);
+  padding: var(--space-24) 0 var(--space-24) var(--space-12);
+  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+  background: var(--rail);
 }
 
 .rail-item {
   position: relative;
   display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-round);
-  color: #fff;
+  place-items: center start;
+  height: 64px;
+  padding-left: var(--space-4);
+  border-radius: 18px 0 0 18px;
+  color: var(--ink-soft);
   text-decoration: none;
+  transition: color 0.2s;
 }
 
 .rail-knob {
@@ -40,13 +29,42 @@
   transition: background-color 0.2s;
 }
 
+.rail-item:hover {
+  color: var(--ink);
+}
+
 .rail-item:hover .rail-knob {
-  background: rgb(255 255 255 / 0.18);
+  background: var(--raised);
+}
+
+.rail-item[aria-current="page"] {
+  color: var(--bg);
+  background: var(--surface);
 }
 
 .rail-item[aria-current="page"] .rail-knob {
-  color: var(--ink);
-  background: #fff;
+  background: var(--accent);
+}
+
+/* Esquinas cóncavas arriba y abajo de la pestaña: así el riel fluye hacia el panel. */
+.rail-item[aria-current="page"]::before,
+.rail-item[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.rail-item[aria-current="page"]::before {
+  bottom: 100%;
+  background: radial-gradient(circle at 0 0, transparent 17.5px, var(--surface) 18px);
+}
+
+.rail-item[aria-current="page"]::after {
+  top: 100%;
+  background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--surface) 18px);
 }
 
 .rail-name {
@@ -54,12 +72,12 @@
   z-index: 3;
   left: calc(100% + var(--space-12));
   padding: var(--space-4) var(--space-12);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-field);
   color: var(--ink);
   font-size: var(--text-13);
   white-space: nowrap;
-  background: #fff;
-  box-shadow: 0 4px 16px rgb(16 40 90 / 0.18);
+  background: var(--raised);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
@@ -75,31 +93,53 @@
 }
 
 .rail-item:focus-visible .rail-knob {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
+  box-shadow: var(--focus);
 }
 
-/* Móvil: barra inferior con las cuatro siluetas. */
+/* Tableta: el riel es la fila de arriba y la pestaña baja hacia el panel. */
+@media (max-width: 1279px) {
+  .rail {
+    flex-direction: row;
+    padding: var(--space-12) var(--space-12) 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  }
+
+  .rail-item {
+    place-items: center;
+    width: 72px;
+    height: 60px;
+    padding: 0;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .rail-item[aria-current="page"]::before,
+  .rail-item[aria-current="page"]::after,
+  .rail-name {
+    display: none;
+  }
+}
+
+/* Móvil: barra fija abajo con las cuatro siluetas. */
 @media (max-width: 767px) {
   .rail {
     position: fixed;
     z-index: 10;
-    top: auto;
     bottom: var(--space-16);
     left: 50%;
-    flex-direction: row;
-    margin: 0;
+    gap: var(--space-4);
+    padding: var(--space-8);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-round);
     transform: translateX(-50%);
-    background: rgb(30 80 162 / 0.55);
   }
 
-  .rail-item,
-  .rail-knob {
+  .rail-item {
     width: 48px;
     height: 48px;
+    border-radius: var(--radius-round);
   }
 
-  .rail-name {
-    display: none;
+  .rail-item[aria-current="page"] {
+    background: none;
   }
 }

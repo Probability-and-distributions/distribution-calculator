@@ -1,12 +1,14 @@
 import { distributions } from "@calc/distributions";
 import { type CSSProperties, lazy, Suspense, useMemo, useState } from "react";
 import { ApiError, fieldErrors, useDistributions, useEvaluate } from "./api.ts";
-import { formatNumber, intervalLabel } from "./format.ts";
+import { Formula } from "./formula/Formula.tsx";
+import { cdfFormula, formulas, stdDevFormula } from "./formula/formulas.ts";
 import { useMorph, useTweened } from "./motion.ts";
 import { IntervalFields } from "./params/IntervalFields.tsx";
 import { INITIAL_PARAMS, ParamsPanel } from "./params/ParamsPanel.tsx";
 import { hasPercentile, PercentileField } from "./params/PercentileField.tsx";
 import { Rail } from "./rail/Rail.tsx";
+import { Probability } from "./readings/Probability.tsx";
 import { Readings } from "./readings/Readings.tsx";
 import { useDistributionId } from "./route.ts";
 import { summary } from "./screens/summary.ts";
@@ -23,12 +25,7 @@ const PdfScreen = lazy(() =>
 const CdfScreen = lazy(() =>
   import("./screens/CdfScreen.tsx").then((m) => ({ default: m.CdfScreen })),
 );
-const screensOff = (
-  <>
-    <div className="screen screen-pdf" />
-    <div className="screen screen-cdf" />
-  </>
-);
+const screenOff = <div className="screen" />;
 
 export function App() {
   const [id, select] = useDistributionId();
@@ -80,69 +77,85 @@ export function App() {
         ? { p: (percentile ?? 0) / 100, x: result.percentileValue }
         : undefined,
   };
-  const probabilityLine =
-    body?.interval && result?.probability !== undefined
-      ? `${intervalLabel(body.interval.from, body.interval.to)} = ${formatNumber(result.probability)}`
-      : undefined;
+  const tex = formulas[id];
 
   return (
     <div className="page">
-      <Rail
-        current={id}
-        onSelect={(next) => {
-          setParams(null);
-          setPercentile(undefined);
-          select(next);
-        }}
-      />
-      <main className="instrument">
-        <header className="instrument-head">
-          <div>
-            <h1 className="instrument-title">{dist.name}</h1>
-            <p className="instrument-support num">{info?.support ?? dist.support}</p>
-          </div>
-          <StatusLed state={status} />
-        </header>
-        <div className="instrument-grid">
-          <div className="controls">
-            {info ? (
-              <ParamsPanel
-                key={id}
-                info={info}
-                serverErrors={serverErrors}
-                onValid={(params, dragging) => {
-                  setDragging(dragging);
-                  setParams(params);
-                }}
-              />
-            ) : (
-              // Reserva el alto del panel mientras llega la lista, para que nada salte.
-              <div
-                className="params params-pending"
-                style={{ "--count": Object.keys(INITIAL_PARAMS[id]).length } as CSSProperties}
-              />
-            )}
-            <IntervalFields onChange={changeInterval} />
-            {hasPercentile(id) && (
-              <PercentileField key={`percentile-${id}`} onChange={setPercentile} />
-            )}
-          </div>
-          <div className="screens">
-            <Suspense fallback={screensOff}>
-              <PdfScreen
-                {...screen}
-                summary={summary("Densidad", dist.name, shown, range)}
-                error={screenError}
-                onRetry={() => {
-                  infos.refetch();
-                  evaluation.refetch();
-                }}
-              />
-              <CdfScreen {...screen} summary={summary("Acumulada", dist.name, shown, range)} />
-            </Suspense>
-            <Readings stats={result?.stats} result={probabilityLine} animate={!dragging} />
-          </div>
+      <aside className="panel">
+        <Rail
+          current={id}
+          onSelect={(next) => {
+            setParams(null);
+            setPercentile(undefined);
+            select(next);
+          }}
+        />
+        <div className="panel-body">
+          <header className="panel-head">
+            <h1 className="panel-title">{dist.name}</h1>
+            <p className="panel-support num">Soporte {info?.support ?? dist.support}</p>
+            <StatusLed state={status} />
+          </header>
+          {info ? (
+            <ParamsPanel
+              key={id}
+              info={info}
+              serverErrors={serverErrors}
+              onValid={(params, dragging) => {
+                setDragging(dragging);
+                setParams(params);
+              }}
+            />
+          ) : (
+            // Reserva el alto del panel mientras llega la lista, para que nada salte.
+            <div
+              className="params params-pending"
+              style={{ "--count": Object.keys(INITIAL_PARAMS[id]).length } as CSSProperties}
+            />
+          )}
+          <IntervalFields onChange={changeInterval} />
+          {hasPercentile(id) && (
+            <PercentileField key={`percentile-${id}`} onChange={setPercentile} />
+          )}
         </div>
+      </aside>
+      <main className="board">
+        <section className="card card-pdf" aria-labelledby="pdf-title">
+          <header className="card-head">
+            <h2 id="pdf-title" className="card-title">
+              Densidad
+            </h2>
+            <Formula tex={tex.pdf} className="card-formula" />
+          </header>
+          <Suspense fallback={screenOff}>
+            <PdfScreen
+              {...screen}
+              summary={summary("Densidad", dist.name, shown, range)}
+              error={screenError}
+              onRetry={() => {
+                infos.refetch();
+                evaluation.refetch();
+              }}
+            />
+          </Suspense>
+          <Probability interval={body?.interval} probability={result?.probability} />
+        </section>
+        <section className="card card-cdf" aria-labelledby="cdf-title">
+          <header className="card-head">
+            <h2 id="cdf-title" className="card-title">
+              Acumulada
+            </h2>
+            <Formula tex={cdfFormula} className="card-formula" />
+          </header>
+          <Suspense fallback={screenOff}>
+            <CdfScreen {...screen} summary={summary("Acumulada", dist.name, shown, range)} />
+          </Suspense>
+        </section>
+        <Readings
+          stats={result?.stats}
+          formulas={{ mean: tex.mean, variance: tex.variance, stdDev: stdDevFormula }}
+          animate={!dragging}
+        />
       </main>
     </div>
   );

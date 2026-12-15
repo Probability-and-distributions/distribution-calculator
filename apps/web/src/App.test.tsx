@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./App.tsx";
 import { evaluation, infoOf, json, withQuery } from "./test-utils.tsx";
 
-const fetchMock = vi.fn((input: RequestInfo | URL) => {
+const respond = (input: RequestInfo | URL) => {
   const url = String(input instanceof Request ? input.url : input);
   if (url.endsWith("/api/v1/distributions")) {
     return Promise.resolve(
@@ -11,7 +11,8 @@ const fetchMock = vi.fn((input: RequestInfo | URL) => {
     );
   }
   return Promise.resolve(json(evaluation(url.split("/")[6] ?? "")));
-});
+};
+const fetchMock = vi.fn(respond);
 const evaluateCalls = () =>
   fetchMock.mock.calls.filter(([input]) =>
     String(input instanceof Request ? input.url : input).endsWith("/evaluate"),
@@ -20,6 +21,7 @@ const evaluateCalls = () =>
 beforeEach(() => {
   history.replaceState(null, "", "/normal");
   fetchMock.mockClear();
+  fetchMock.mockImplementation(respond);
   vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -61,4 +63,26 @@ it("la gamma no muestra el campo del percentil", async () => {
 it("la normal muestra el campo del percentil", async () => {
   renderApp();
   expect(await screen.findByRole("textbox", { name: "Percentil" })).toBeTruthy();
+});
+
+it("la pieza de probabilidad invita a escribir un intervalo y luego muestra el valor de la API", async () => {
+  renderApp();
+  const piece = await screen.findByRole("region", { name: "Probabilidad del intervalo" });
+  expect(piece.textContent).toContain("Escribe un intervalo");
+  fetchMock.mockImplementation((input) =>
+    String(input).endsWith("/evaluate")
+      ? Promise.resolve(json({ ...evaluation("normal"), probability: 0.6827 }))
+      : respond(input),
+  );
+  fireEvent.change(screen.getByRole("textbox", { name: "Desde" }), { target: { value: "-1" } });
+  fireEvent.change(screen.getByRole("textbox", { name: "Hasta" }), { target: { value: "1" } });
+  await waitFor(() => expect(piece.textContent).toContain("0.6827"));
+  expect(piece.textContent).toContain("P(-1 < X < 1)");
+});
+
+it("cada estadístico va en su tarjeta con su fórmula", async () => {
+  renderApp();
+  const mean = await screen.findByRole("region", { name: "Media" });
+  await waitFor(() => expect(mean.querySelector(".katex")).not.toBeNull());
+  await waitFor(() => expect(mean.textContent).toMatch(/–?2$/));
 });

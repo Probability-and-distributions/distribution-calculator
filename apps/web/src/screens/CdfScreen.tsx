@@ -18,12 +18,15 @@ import {
   INK_SOFT,
   type ScreenProps,
   ScreenTooltip,
+  SURFACE,
   SYNC,
+  WARM,
   Y_WIDTH,
 } from "./shared.tsx";
 import "./screen.css";
 
-const GUIDE = { stroke: INK_SOFT, strokeOpacity: 0.6, strokeDasharray: "4 4" };
+const GUIDE = { stroke: INK_SOFT, strokeOpacity: 0.5, strokeDasharray: "4 4" };
+const WARM_GUIDE = { ...GUIDE, stroke: WARM, strokeOpacity: 0.8 };
 
 export function CdfScreen({
   data,
@@ -75,7 +78,7 @@ export function CdfScreen({
                 { x: range.from, y: percentile.p },
                 { x: percentile.x, y: percentile.p },
               ]}
-              {...GUIDE}
+              {...WARM_GUIDE}
             />
           )}
           {percentile && (
@@ -84,7 +87,7 @@ export function CdfScreen({
                 { x: percentile.x, y: percentile.p },
                 { x: percentile.x, y: 0 },
               ]}
-              {...GUIDE}
+              {...WARM_GUIDE}
             />
           )}
           <Line
@@ -94,7 +97,7 @@ export function CdfScreen({
             strokeWidth={1.5}
             dot={false}
             isAnimationActive={false}
-            activeDot={{ r: 4, fill: INK, stroke: "#fff", strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: INK, stroke: SURFACE, strokeWidth: 2 }}
           />
         </LineChart>
       </ResponsiveContainer>

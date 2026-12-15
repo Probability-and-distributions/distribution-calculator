@@ -1,142 +1,153 @@
-/* Pantalla completa: el riel sobre el gradiente y el vidrio en el resto. */
+/* Escritorio: el panel con el riel a la izquierda y el tablero de tarjetas a la derecha. */
 .page {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: var(--space-24);
+  align-content: start;
   min-height: 100dvh;
+  padding: var(--space-24);
 }
 
-.instrument {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 100dvh;
-  padding: var(--space-32) var(--space-48) var(--space-32) var(--space-32);
-  border-radius: var(--radius-glass) 0 0 var(--radius-glass);
-  background: var(--glass);
-  backdrop-filter: blur(24px) saturate(1.2);
-}
-
-@supports not (backdrop-filter: blur(1px)) {
-  .instrument {
-    background: rgb(255 255 255 / 0.92);
-  }
-}
-
-.instrument-head {
-  margin-bottom: var(--space-32);
-}
-
-.instrument-title {
-  font-size: var(--text-24);
-  font-weight: 600;
-  line-height: 1.1;
-}
-
-.instrument-support {
-  margin-top: var(--space-4);
-  color: var(--ink-soft);
-  font-size: var(--text-13);
-}
-
-.instrument-grid {
+/* El riel y los filtros son una sola pieza: el ítem activo es una pestaña del panel. */
+.panel {
+  position: sticky;
+  top: var(--space-24);
   display: grid;
-  flex: 1;
-  grid-template-columns: 300px minmax(0, 1fr);
-  gap: var(--space-48);
-  min-height: 0;
+  grid-template-columns: 76px minmax(0, 1fr);
+  height: calc(100dvh - var(--space-48));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  overflow: hidden;
 }
 
-.controls {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-32);
-  min-width: 0;
-}
-
-/* Las gráficas llenan el alto: la PDF 3 partes y la CDF 2. */
-.screens {
+.panel-body {
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
   min-width: 0;
+  padding: var(--space-32) var(--space-24) var(--space-24);
+  overflow-y: auto;
+}
+
+.panel-title {
+  font-size: var(--text-40);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.panel-support {
+  margin-top: var(--space-8);
+  color: var(--ink-soft);
+  font-size: var(--text-13);
+}
+
+/* Tablero: la densidad manda, la acumulada la sigue y abajo los estadísticos. */
+.board {
+  display: grid;
+  grid-template-rows: minmax(300px, 1.5fr) minmax(220px, 1fr) auto;
+  gap: var(--space-24);
+  min-width: 0;
+  min-height: calc(100dvh - var(--space-48));
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
   min-height: 0;
+  padding: var(--space-24) var(--space-24) var(--space-16) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
 }
 
-/* Tableta: los controles pasan arriba de las gráficas, en una fila. */
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-8) var(--space-24);
+  padding-left: var(--space-8);
+}
+
+.card-title {
+  font-size: var(--text-18);
+  font-weight: 600;
+}
+
+.card-formula {
+  color: var(--ink-soft);
+}
+
+/* La densidad deja espacio abajo para la pieza que cruza su borde. */
+.card-pdf {
+  padding-bottom: 80px;
+}
+
+/* Tableta: el panel arriba, a todo el ancho, y el riel como fila. */
 @media (max-width: 1279px) {
-  .instrument {
-    padding: var(--space-24);
-  }
-
-  .instrument-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-32);
-  }
-
-  .controls {
-    flex-flow: row wrap;
-    align-items: flex-start;
-  }
-
-  .controls .params {
-    flex: 1 1 100%;
-    flex-flow: row wrap;
-  }
-
-  .controls .param {
-    flex: 1 1 280px;
-  }
-
-  .controls .extra {
-    flex: 1 1 240px;
-  }
-}
-
-/* Móvil: un solo flujo y el riel abajo, al alcance del pulgar. */
-@media (max-width: 767px) {
   .page {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .instrument {
-    padding: var(--space-24) var(--space-16) 112px;
-    border-radius: 0;
+  .panel {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    height: auto;
   }
 
-  .controls,
-  .screens {
-    display: contents;
+  .panel-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    align-items: start;
+    overflow: visible;
   }
 
-  .instrument-grid {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-24);
+  .panel-head {
+    grid-column: 1 / -1;
   }
 
-  /* En la columna de móvil, el reparto de la fila de tableta estiraría el alto. */
-  .controls .params,
-  .controls .extra {
+  .board {
+    min-height: 0;
+    grid-template-rows: 400px 260px auto;
+  }
+}
+
+/* Móvil: un flujo y el riel abajo, al alcance del pulgar. */
+@media (max-width: 767px) {
+  .page {
+    gap: var(--space-16);
+    padding: var(--space-12) var(--space-12) 112px;
+  }
+
+  .panel-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-24) var(--space-16);
+  }
+
+  .panel-title {
+    font-size: 32px;
+  }
+
+  .board {
+    gap: var(--space-16);
+    grid-template-rows: auto 240px auto;
+  }
+
+  .card {
+    padding: var(--space-16) var(--space-12) var(--space-12) var(--space-4);
+  }
+
+  .card-pdf {
+    padding-bottom: var(--space-12);
+  }
+
+  .card-pdf .screen {
     flex: none;
-  }
-
-  .controls .params {
-    order: 3;
-  }
-
-  .controls .extra {
-    order: 5;
-  }
-
-  .screen-pdf {
-    order: 1;
-  }
-
-  .readings {
-    order: 2;
-  }
-
-  .screen-cdf {
-    order: 4;
+    height: 260px;
   }
 }

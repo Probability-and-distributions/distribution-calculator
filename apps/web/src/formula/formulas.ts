@@ -28,4 +28,4 @@ export const formulas: Record<DistributionId, Formulas> = {
 
 export const cdfFormula = String.raw`F(x) = P(X \le x)`;
 export const stdDevFormula = String.raw`\sqrt{\operatorname{Var}(X)}`;
-export const intervalFormula = String.raw`F(x_2) - F(x_1)`;
+export const intervalFormula = "F(x_2) - F(x_1)";
