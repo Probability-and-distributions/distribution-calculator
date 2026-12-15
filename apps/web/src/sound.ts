@@ -6,7 +6,8 @@ export function playClick() {
   context ??= new AudioContext();
   // El navegador suspende el audio hasta el primer gesto. Este clic ya es un gesto.
   if (context.state === "suspended") context.resume();
-  const t = context.currentTime;
+  // currentTime va atrasado respecto al hilo de audio. Sin margen, el tono cae en el pasado y no suena.
+  const t = context.currentTime + 0.03;
   const tone = context.createOscillator();
   const volume = context.createGain();
   tone.type = "sine";

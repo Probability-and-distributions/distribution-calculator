@@ -33,6 +33,8 @@ it("con Web Audio arranca y detiene un tono corto", () => {
     },
   );
   playClick();
-  expect(osc.start).toHaveBeenCalled();
-  expect(osc.stop.mock.calls[0]?.[0]).toBeLessThan(0.2);
+  // Programado un poco adelante: si cae en el pasado por la latencia, el navegador lo omite.
+  const start = osc.start.mock.calls[0]?.[0] ?? 0;
+  expect(start).toBeGreaterThan(0);
+  expect(osc.stop.mock.calls[0]?.[0] - start).toBeLessThan(0.2);
 });
