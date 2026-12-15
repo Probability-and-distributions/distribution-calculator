@@ -1,0 +1,35 @@
+{
+  "name": "@calc/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@calc/core": "workspace:*",
+    "@calc/distributions": "workspace:*",
+    "@gsap/react": "2.1.2",
+    "@hookform/resolvers": "7.0.9",
+    "@tanstack/react-query": "5.108.4",
+    "gsap": "3.15.1",
+    "hono": "4.13.26",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.92.0",
+    "recharts": "3.11.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@calc/api": "workspace:*",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "jsdom": "31.0.1",
+    "vite": "8.4.2"
+  }
+}
