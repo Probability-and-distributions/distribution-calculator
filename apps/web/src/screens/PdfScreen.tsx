@@ -30,6 +30,7 @@ export function PdfScreen({
   return (
     <figure className="screen screen-pdf">
       <figcaption className="sr-only">{summary}</figcaption>
+      <div className="screen-scan" aria-hidden="true" />
       <ResponsiveContainer initialDimension={{ width: 640, height: 300 }}>
         <AreaChart data={rows} syncId={SYNC} margin={{ top: 32, right: 16, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke={GRID} />

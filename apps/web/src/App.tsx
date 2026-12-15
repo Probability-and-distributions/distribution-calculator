@@ -1,7 +1,10 @@
 import { distributions } from "@calc/distributions";
-import { useState } from "react";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
+import { useMemo, useRef, useState } from "react";
 import { ApiError, fieldErrors, useDistributions, useEvaluate } from "./api.ts";
 import { formatNumber, intervalLabel } from "./format.ts";
+import { DUR, MOTION_OK, STAGGER, useMorph, useTweened } from "./motion.ts";
 import { IntervalFields } from "./params/IntervalFields.tsx";
 import { ParamsPanel } from "./params/ParamsPanel.tsx";
 import { hasPercentile, PercentileField } from "./params/PercentileField.tsx";
@@ -14,7 +17,10 @@ import { summary } from "./screens/summary.ts";
 import { type Status, StatusLed } from "./status/StatusLed.tsx";
 import "./instrument.css";
 
+const EMPTY: never[] = [];
+
 export function App() {
+  const page = useRef<HTMLDivElement>(null);
   const [id, select] = useDistributionId();
   const dist = distributions[id];
   const infos = useDistributions();
@@ -28,7 +34,7 @@ export function App() {
     ...(interval && { interval }),
     ...(withP && { percentile }),
   };
-  const [, setDragging] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const evaluation = useEvaluate(id, body);
   const error = evaluation.error ?? infos.error;
   const fieldError = evaluation.error?.status === 400 ? evaluation.error : undefined;
@@ -42,7 +48,56 @@ export function App() {
         ? error.message
         : "No hay conexión con la API."
       : undefined;
-  const range = result?.range ?? { from: 0, to: 1 };
+  const rawRange = result?.range ?? { from: 0, to: 1 };
+  const rangeTarget = useMemo(() => [rawRange.from, rawRange.to], [rawRange.from, rawRange.to]);
+  const [from = 0, to = 1] = useTweened(rangeTarget, !dragging);
+  const range = { from, to };
+  const series = useMorph(result?.series ?? EMPTY, !dragging);
+  const hasData = series.length > 0;
+
+  // Encendido: el cuerpo sube, el LED parpadea y una línea de escaneo cruza cada pantalla.
+  useGSAP(
+    () => {
+      gsap.matchMedia().add(MOTION_OK, () => {
+        gsap
+          .timeline()
+          .from(".instrument", { y: 12, opacity: 0 })
+          .from(".status-led", { opacity: 0, repeat: 3, yoyo: true, duration: 0.08 }, "<0.1")
+          .fromTo(
+            ".screen-scan",
+            { xPercent: -100, opacity: 1 },
+            { xPercent: 100, opacity: 0, duration: DUR.long, stagger: STAGGER * 3 },
+            "<",
+          );
+      });
+    },
+    { scope: page },
+  );
+
+  // La primera curva se dibuja de izquierda a derecha.
+  useGSAP(
+    () => {
+      if (!hasData) return;
+      gsap.matchMedia().add(MOTION_OK, () => {
+        for (const path of gsap.utils.toArray<SVGPathElement>(
+          ".recharts-curve.recharts-area-curve, .recharts-curve.recharts-line-curve",
+        )) {
+          const length = path.getTotalLength?.() ?? 0;
+          if (!length) continue;
+          gsap.fromTo(
+            path,
+            { strokeDasharray: length, strokeDashoffset: length },
+            {
+              strokeDashoffset: 0,
+              duration: DUR.long,
+              clearProps: "strokeDasharray,strokeDashoffset",
+            },
+          );
+        }
+      });
+    },
+    { scope: page, dependencies: [hasData] },
+  );
   const titles = (info?.parameters as { properties?: Record<string, { title?: string }> })
     ?.properties;
   const shown = Object.entries(result?.params ?? {}).map(([name, value]): [string, number] => [
@@ -50,7 +105,7 @@ export function App() {
     Number(value),
   ]);
   const screen = {
-    data: result?.series ?? [],
+    data: series,
     range,
     interval: body?.interval,
     probability: result?.probability,
@@ -65,7 +120,7 @@ export function App() {
       : undefined;
 
   return (
-    <div className="page">
+    <div ref={page} className="page">
       <Rail
         current={id}
         onSelect={(next) => {
@@ -96,7 +151,9 @@ export function App() {
               />
             )}
             <IntervalFields onChange={changeInterval} />
-            {hasPercentile(id) && <PercentileField key={id} onChange={setPercentile} />}
+            {hasPercentile(id) && (
+              <PercentileField key={`percentile-${id}`} onChange={setPercentile} />
+            )}
           </div>
           <div className="screens">
             {screenError && (
@@ -116,7 +173,7 @@ export function App() {
             )}
             <PdfScreen {...screen} summary={summary("Densidad", dist.name, shown, range)} />
             <CdfScreen {...screen} summary={summary("Acumulada", dist.name, shown, range)} />
-            <Readings stats={result?.stats} result={probabilityLine} />
+            <Readings stats={result?.stats} result={probabilityLine} animate={!dragging} />
           </div>
         </div>
       </main>

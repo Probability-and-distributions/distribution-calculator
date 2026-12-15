@@ -38,6 +38,7 @@ export function CdfScreen({
   return (
     <figure className="screen screen-cdf">
       <figcaption className="sr-only">{summary}</figcaption>
+      <div className="screen-scan" aria-hidden="true" />
       <ResponsiveContainer initialDimension={{ width: 640, height: 200 }}>
         <LineChart data={data} syncId={SYNC} margin={{ top: 16, right: 16, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke={GRID} />

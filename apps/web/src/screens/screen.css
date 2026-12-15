@@ -32,3 +32,13 @@
     0 0 0 1px rgb(255 255 255 / 0.15),
     0 8px 20px rgb(0 0 0 / 0.4);
 }
+
+/* Línea de escaneo del encendido. Fuera de la vista hasta que GSAP la mueve. */
+.screen-scan {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent 40%, rgb(59 232 208 / 0.35) 50%, transparent 60%);
+}
