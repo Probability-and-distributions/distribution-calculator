@@ -2,6 +2,7 @@ import { conformance } from "@calc/core";
 import { describe, expect, it } from "vitest";
 import { exponential } from "./exponential.ts";
 
+// Valores de referencia de SciPy 1.18.1, scipy.stats.expon con scale = 1 / lambda.
 describe("Distribución Exponencial", () => {
   describe("Identificación y parámetros", () => {
     it("debe tener el identificador, nombre y soporte correctos", () => {
@@ -58,8 +59,8 @@ describe("Distribución Exponencial", () => {
       expect(exponential.pdf(-1, { lambda: 2 })).toBe(0);
     });
 
-    it("debe calcular la densidad para lambda igual a 2", () => {
-      expect(exponential.pdf(1, { lambda: 2 })).toBeCloseTo(2 * Math.exp(-2), 12);
+    it("con lambda 2, la densidad en 1 es 0.2706705664732254 según SciPy", () => {
+      expect(exponential.pdf(1, { lambda: 2 })).toBeCloseTo(0.2706705664732254, 12);
     });
 
     it("debe devolver lambda cuando x es cero", () => {
@@ -79,8 +80,8 @@ describe("Distribución Exponencial", () => {
       expect(exponential.cdf(0, params)).toBe(0);
     });
 
-    it("debe calcular la acumulada para lambda igual a 2", () => {
-      expect(exponential.cdf(1, { lambda: 2 })).toBeCloseTo(1 - Math.exp(-2), 12);
+    it("con lambda 2, la acumulada en 1 es 0.8646647167633873 según SciPy", () => {
+      expect(exponential.cdf(1, { lambda: 2 })).toBeCloseTo(0.8646647167633873, 12);
     });
 
     it("debe devolver uno para infinito positivo", () => {

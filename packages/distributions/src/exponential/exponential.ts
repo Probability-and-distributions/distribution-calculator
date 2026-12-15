@@ -16,9 +16,7 @@ export const exponential: Distribution<ExponentialParams> = {
   name: "Exponencial",
   support: "[0, ∞)",
   paramsSchema,
-  // El equipo Exponencial escribe la densidad.
   pdf: (x, { lambda }) => (x < 0 ? 0 : lambda * Math.exp(-lambda * x)),
-  // El equipo Exponencial escribe la acumulada.
   cdf: (x, { lambda }) => (x < 0 ? 0 : 1 - Math.exp(-lambda * x)),
   mean: ({ lambda }) => 1 / lambda,
   variance: ({ lambda }) => 1 / lambda ** 2,
