@@ -208,6 +208,12 @@ describe("probabilidad de un intervalo", () => {
     expect(evaluateResponseSchema.parse(body).probability).toBeCloseTo(0.4385731106295192, 12);
   });
 
+  it("con la cdf real, uniforme a 0 b 1 e interval de 0.3 a 0.7 da 0.4", async () => {
+    const interval = { from: 0.3, to: 0.7 };
+    const body = await (await evaluate("uniform", { params: { a: 0, b: 1 }, interval })).json();
+    expect(evaluateResponseSchema.parse(body).probability).toBeCloseTo(0.4, 12);
+  });
+
   it("con la cdf real, normal mu 0 sigma 1 e interval de -1.96 a 1.96 da 0.950004209703559", async () => {
     const interval = { from: -1.96, to: 1.96 };
     const body = await (await evaluate("normal", { params: examples.normal, interval })).json();
