@@ -1,7 +1,7 @@
 import type { Point } from "@calc/core";
 import type { TooltipContentProps } from "recharts";
 import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
-import { formatNumber } from "../format.ts";
+import { formatNumber, formatTick } from "../format.ts";
 
 export type ScreenProps = {
   data: Point[];
@@ -17,7 +17,7 @@ export const AXIS = {
   tick: { fill: "#8b949e", fontSize: 13 },
   axisLine: false,
   tickLine: false,
-  tickFormatter: (v: number) => formatNumber(v),
+  tickFormatter: (v: number) => formatTick(v),
 } as const;
 export const Y_WIDTH = 56;
 export const TRACE = "#3be8d0";

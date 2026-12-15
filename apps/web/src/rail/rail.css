@@ -123,3 +123,22 @@
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
+
+/* Móvil: barra inferior con las cuatro siluetas, sin puente ni nombre flotante. */
+@media (max-width: 767px) {
+  .rail {
+    position: fixed;
+    z-index: 10;
+    top: auto;
+    bottom: var(--space-12);
+    left: 50%;
+    flex-direction: row;
+    margin-top: 0;
+    transform: translateX(-50%);
+  }
+
+  .rail-bridge,
+  .rail-name {
+    display: none;
+  }
+}

@@ -13,6 +13,8 @@ import { formatNumber, intervalLabel } from "../format.ts";
 import { AXIS, GRID, type ScreenProps, ScreenTooltip, SYNC, TRACE, Y_WIDTH } from "./shared.tsx";
 import "./screen.css";
 
+type PdfScreenProps = ScreenProps & { error?: string | undefined; onRetry: () => void };
+
 export function PdfScreen({
   data,
   range,
@@ -20,7 +22,9 @@ export function PdfScreen({
   probability,
   percentile,
   summary,
-}: ScreenProps) {
+  error,
+  onRetry,
+}: PdfScreenProps) {
   const from = interval?.from ?? range.from;
   const to = interval?.to ?? range.to;
   // La banda es la misma curva recortada al intervalo, para sombrear solo bajo ella.
@@ -31,6 +35,14 @@ export function PdfScreen({
     <figure className="screen screen-pdf">
       <figcaption className="sr-only">{summary}</figcaption>
       <div className="screen-scan" aria-hidden="true" />
+      {error && (
+        <div className="screen-error" role="alert">
+          <p>{error}</p>
+          <button type="button" className="button" onClick={onRetry}>
+            Reintentar
+          </button>
+        </div>
+      )}
       <ResponsiveContainer initialDimension={{ width: 640, height: 300 }}>
         <AreaChart data={rows} syncId={SYNC} margin={{ top: 32, right: 16, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke={GRID} />

@@ -23,7 +23,7 @@ html {
   line-height: 1.5;
   background:
     radial-gradient(90% 70% at 12% 8%, rgb(255 255 255 / 0.22), transparent 60%),
-    linear-gradient(135deg, var(--bg-deep) 17%, var(--bg-light) 50%, var(--bg-mid) 83%) fixed;
+    linear-gradient(135deg, var(--bg-deep) 17%, var(--bg-light) 50%, var(--bg-mid) 83%);
 }
 
 /* Grano vectorial sobre el gradiente. */

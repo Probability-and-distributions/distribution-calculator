@@ -62,7 +62,8 @@ export function App() {
         gsap
           .timeline()
           .from(".instrument", { y: 12, opacity: 0 })
-          .from(".status-led", { opacity: 0, repeat: 3, yoyo: true, duration: 0.08 }, "<0.1")
+          // repeat 4 con yoyo: parpadea dos veces y termina encendido.
+          .from(".status-led", { opacity: 0, repeat: 4, yoyo: true, duration: 0.08 }, "<0.1")
           .fromTo(
             ".screen-scan",
             { xPercent: -100, opacity: 1 },
@@ -156,22 +157,15 @@ export function App() {
             )}
           </div>
           <div className="screens">
-            {screenError && (
-              <div className="screen-error" role="alert">
-                <p>{screenError}</p>
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => {
-                    infos.refetch();
-                    evaluation.refetch();
-                  }}
-                >
-                  Reintentar
-                </button>
-              </div>
-            )}
-            <PdfScreen {...screen} summary={summary("Densidad", dist.name, shown, range)} />
+            <PdfScreen
+              {...screen}
+              summary={summary("Densidad", dist.name, shown, range)}
+              error={screenError}
+              onRetry={() => {
+                infos.refetch();
+                evaluation.refetch();
+              }}
+            />
             <CdfScreen {...screen} summary={summary("Acumulada", dist.name, shown, range)} />
             <Readings stats={result?.stats} result={probabilityLine} animate={!dragging} />
           </div>

@@ -46,7 +46,6 @@
 }
 
 .screens {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
@@ -58,4 +57,75 @@
   flex-direction: column;
   gap: var(--space-32);
   min-width: 0;
+}
+
+/* Tableta: las perillas pasan arriba de las pantallas, en una fila. */
+@media (max-width: 1279px) {
+  .instrument-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .controls {
+    flex-flow: row wrap;
+    align-items: flex-start;
+  }
+
+  .controls .params {
+    flex: 1 1 100%;
+    flex-flow: row wrap;
+  }
+
+  .controls .param {
+    flex: 1 1 280px;
+  }
+
+  .controls .extra {
+    flex: 1 1 240px;
+  }
+}
+
+/* Móvil: un solo flujo en el orden del boceto adaptado. El riel baja al pulgar. */
+@media (max-width: 767px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-12) var(--space-12) 104px;
+  }
+
+  .instrument {
+    padding: var(--space-24) var(--space-16);
+    border-radius: 24px;
+  }
+
+  .instrument-grid,
+  .controls,
+  .screens {
+    display: contents;
+  }
+
+  .instrument-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-24);
+  }
+
+  .screen-pdf {
+    order: 1;
+  }
+
+  .readings {
+    order: 2;
+  }
+
+  .params {
+    order: 3;
+  }
+
+  .screen-cdf {
+    order: 4;
+  }
+
+  .extra {
+    order: 5;
+  }
 }
