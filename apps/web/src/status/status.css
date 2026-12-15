@@ -1,0 +1,62 @@
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--ink-soft);
+  font-size: var(--text-13);
+}
+
+/* LED del kit: un punto con halo. Solo ilumina, nunca es color de texto. */
+.status-led {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-round);
+  background: var(--trace);
+  box-shadow:
+    0 0 0 2px var(--body-shade),
+    0 0 10px 2px rgb(59 232 208 / 0.7);
+}
+
+.status[data-state="loading"] .status-led {
+  opacity: 0.55;
+}
+
+.status[data-state="error"] .status-led {
+  background: var(--alert);
+  box-shadow:
+    0 0 0 2px var(--body-shade),
+    0 0 10px 2px rgb(214 52 58 / 0.6);
+}
+
+/* Mensaje de error dentro de la pantalla. */
+.screen-error {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 300px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-16);
+  padding: var(--space-32);
+  color: #e6edf3;
+  background: rgb(22 27 34 / 0.88);
+  border-radius: var(--radius-screen);
+}
+
+.button {
+  height: 44px;
+  padding: 0 var(--space-24);
+  border: 0;
+  border-radius: var(--radius-round);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--relief);
+  cursor: pointer;
+}
+
+.button:active {
+  transform: translateY(1px);
+  box-shadow: var(--relief-pressed);
+}

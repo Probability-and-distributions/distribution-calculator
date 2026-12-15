@@ -42,7 +42,7 @@ export function PdfScreen({
           />
           <Area
             dataKey="pdf"
-            type="monotone"
+            type="linear"
             stroke={TRACE}
             strokeWidth={2}
             fill={TRACE}
@@ -53,7 +53,7 @@ export function PdfScreen({
           {interval && (
             <Area
               dataKey="band"
-              type="monotone"
+              type="linear"
               stroke="none"
               fill={TRACE}
               fillOpacity={0.4}

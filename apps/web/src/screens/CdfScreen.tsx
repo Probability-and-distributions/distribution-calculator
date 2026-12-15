@@ -87,7 +87,7 @@ export function CdfScreen({
           )}
           <Line
             dataKey="cdf"
-            type="monotone"
+            type="linear"
             stroke={TRACE}
             strokeWidth={2}
             dot={false}
