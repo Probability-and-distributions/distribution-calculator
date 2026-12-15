@@ -18,22 +18,28 @@ Metas:
 
 Antimetas. Si pasa alguna, el front falló aunque funcione:
 
-- Parece un dashboard genérico: cards iguales, íconos sin función, negritas por todas partes.
+- Parece un dashboard genérico: tarjetas iguales sin jerarquía, íconos sin función, negritas por todas partes.
 - Un rango inventado en un control. Por eso no hay sliders con mínimo y máximo.
+- Un campo que deja escribir letras u otros valores que la API rechazaría.
 - El front calcula una fórmula.
 
-Fuera de alcance: tema oscuro o claro adicional, gradiente vivo, router, crear cuentas o publicar.
+Fuera de alcance: un segundo tema, router, crear cuentas o publicar.
 
 ## Concepto
 
 Un instrumento de medición sobrio que ocupa toda la pantalla. Las perillas son los parámetros: girar μ desplaza la curva y girar σ la ensancha. Las gráficas son el área principal.
 
-Revisión del 14 de diciembre de 2026: Jesús rechazó la primera versión. Le pareció una tarjeta flotante con colores luminosos, cajas oscuras, cards con relieve, un LED de estado y demasiada animación. Esta sección y las siguientes ya describen la dirección aprobada después de esa revisión.
+Revisiones del 14 de diciembre de 2026:
 
-Dos materiales:
+1. Jesús rechazó la primera versión: tarjeta flotante, colores luminosos, cajas con relieve, un LED de estado y demasiada animación.
+2. Rechazó también la segunda, de vidrio sobre gradiente: el gradiente casi no se veía, la pantalla se sentía vacía y el riel no se unía a nada.
+3. Aprobó la dirección actual: fondo oscuro con una paleta propia, el riel unido al panel de filtros, una tarjeta para cada gráfica, tarjetas para los estadísticos y las fórmulas en LaTeX.
 
-1. **Lienzo:** el gradiente azul llena la pantalla y se ve a través de todo.
-2. **Vidrio:** una sola superficie clara y translúcida, de borde a borde, con el contenido encima. No hay cards: los bloques se separan con espacio.
+Tres piezas:
+
+1. **Panel:** el riel y los filtros forman una sola pieza. El ítem activo es una pestaña que se une al cuerpo del panel con esquinas cóncavas.
+2. **Tablero:** la densidad en la tarjeta grande, la acumulada debajo y tres tarjetas de estadísticos al final. Cada tarjeta lleva su fórmula.
+3. **Pieza del intervalo:** la probabilidad del intervalo sale del borde de la densidad hacia la acumulada. Es el único elemento que rompe la retícula, porque conecta las dos gráficas.
 
 ## Qué se toma de cada referencia
 
@@ -43,9 +49,9 @@ Dos materiales:
 | GeneX | La PDF es el bloque grande. Bloques de distinto tamaño y mucho aire |
 | Personal Finance | Marcadores sobre la curva con su valor al lado. Tramo resaltado dentro de la gráfica |
 | Channel Analytics | Número grande con etiqueta chica abajo. Menú angosto que no compite |
-| Riel de Pierre Sù | Píldora de vidrio con borde claro. El círculo activo sobresale |
+| Riel de Pierre Sù | El círculo activo sobresale de la columna |
 | Riel verde y apps de casa | El ítem activo se une al cuerpo con un radio invertido |
-| Botón con menú | Círculo activo con volumen y brillo interno. Nombre en un panel flotante |
+| Botón con menú | Nombre de cada distribución en un panel flotante al pasar el cursor |
 | Kit esqueuomórfico | La idea de la perilla con marca y la escala solo en α. El relieve y el LED se descartaron en la revisión |
 
 ```text
@@ -64,42 +70,52 @@ Dos materiales:
 
 ## Sistema visual
 
-Color. El contraste se midió sobre el vidrio en su peor caso, encima de `#1E50A2`:
+Color. El contraste se midió con `check_palette.py` sobre las tarjetas, `#17191E`:
 
 | Token | Valor | Uso | Contraste |
 | --- | --- | --- | --- |
-| `--glass` | blanco al 80% con desenfoque | Superficie de trabajo | |
-| `--ink` | `#1E2126` | Texto y curva | 11.68 a 1 |
-| `--ink-soft` | `#4A5059` | Etiquetas y ejes | 5.88 a 1 |
-| `--accent` | `#4C6CB3` | Área del intervalo y marcas, sale del gradiente | 3.70 a 1, no es texto |
-| `--alert-ink` | `#B3262C` | Mensaje de error | 4.70 a 1 |
-| `--bg-deep`, `--bg-mid`, `--bg-light` | `#1E50A2`, `#4C6CB3`, `#A0D8EF` | Gradiente | |
+| `--bg` | `#0E0F12` | Fondo, con una retícula de puntos muy tenue | |
+| `--rail` | `#121418` | Columna del riel | |
+| `--surface` | `#17191E` | Panel y tarjetas | |
+| `--raised` | `#1F2228` | Campos, perillas y tooltip | |
+| `--ink` | `#ECEDEF` | Texto y curva | 15.01 a 1 |
+| `--ink-soft` | `#9BA1AB` | Etiquetas, ejes y fórmulas de las gráficas | 6.77 a 1 |
+| `--accent` | `#8EA4D2` | Intervalo, pieza de probabilidad, ítem activo y fórmulas de los estadísticos | 7.03 a 1 |
+| `--warm` | `#C9A66B` | Percentil | |
+| `--alert-ink` | `#E07A6E` | Mensaje de error | |
 
-Nada luminoso: sin neón, sin cian y sin fondos negros.
+Nada luminoso: sin neón y sin cian. El texto sobre la pieza de probabilidad es `--bg` sobre `--accent`.
 
 Tipografía: Switzer desde la API de Fontshare, pesos 400 y 600, escala 13, 15, 18, 24 y 40 px, números tabulares. Nunca archivos de fuente en el repo, por la licencia FFL.
 
-Gráficas: Recharts directo sobre el vidrio, sin caja. La curva es una línea `--ink` de 1.5 px sobre un área gris muy suave. El intervalo se sombrea con `--accent`. Las guías son líneas punteadas en `--ink-soft`.
+Gráficas: Recharts dentro de su tarjeta. La curva es una línea `--ink` de 1.5 px sobre un área muy suave. El intervalo se sombrea con `--accent` y el percentil se marca con `--warm`. Las guías son líneas punteadas en `--ink-soft`.
 
-Perillas: planas y finas, con un aro de 1 px, una marca y su campo numérico al lado. Sin sombra, sin relieve y sin LED.
+Fórmulas: LaTeX dibujado con KaTeX, ver el ADR 0014. Se copian de `docs/distribuciones.md`. La acumulada muestra su definición, $F(x) = P(X \le x)$, porque su fórmula no está documentada.
+
+Campos: de texto con teclado numérico. Solo aceptan dígitos y un punto. El signo menos solo se acepta si el esquema no da mínimo, y α solo acepta enteros. Los rangos, como α ≤ 700, siguen con el mensaje del esquema.
+
+Perillas: planas, con un aro fino y una marca `--accent`. Cada parámetro es una fila hundida con su perilla y su campo. Sin sombra, sin relieve y sin LED.
 
 Espaciado en múltiplos de 4. Íconos: solo la silueta SVG de cada curva en el riel.
 
 ## Layout
 
 ```text
-┌──────┬──────────────────────────────────────────────────────┐
-│ riel │ Normal  [0, ∞)                                       │
-│      │  μ ◯ [0]        PDF, unos 60% del alto               │
-│      │  σ ◯ [1]                                             │
-│      │  Intervalo      CDF, unos 40%                        │
-│      │  Percentil      Media   Varianza   Desv. estándar    │
-└──────┴──────────────────────────────────────────────────────┘
+┌──┬──────────────┐ ┌ Densidad  f(x) = … ─────────────────────┐
+│▁▔│ Normal        │ │                                         │
+│◉═╡ μ ◯ [0]       │ │             curva                       │
+│╲_│ σ ◯ [1]       │ │                         ┌ P(-1<X<1) ───┐│
+│╱╲│ Intervalo     │ └─────────────────────────┤ 0.6827       ├┘
+│  │ Percentil     │ ┌ Acumulada  F(x) = P(X ≤ x) ────────────┐
+│  │               │ │                                         │
+└──┴──────────────┘ └─────────────────────────────────────────┘
+                     ┌ Media  μ ┐ ┌ Varianza  σ² ┐ ┌ Desv. √Var ┐
+                     │ 0        │ │ 1            │ │ 1          │
 ```
 
-- Escritorio, 1280 px o más: el riel a la izquierda, sobre el gradiente. El vidrio ocupa el resto de la ventana. Los controles van en una columna y las gráficas crecen hasta llenar el alto.
-- Tableta, de 768 a 1279 px: los controles pasan arriba de las gráficas, en una fila.
-- Móvil, menos de 768 px: el riel va como barra inferior. Orden: nombre, PDF, lecturas, perillas, CDF, intervalo y percentil.
+- Escritorio, 1280 px o más: el panel fijo a la izquierda, con el alto de la ventana. El tablero ocupa el resto.
+- Tableta, de 768 a 1279 px: el panel arriba, con el riel como fila de pestañas. Debajo, el tablero.
+- Móvil, menos de 768 px: el riel va como barra inferior. Orden: panel, densidad con la pieza del intervalo dentro, acumulada y estadísticos.
 
 ## Cómo se construye: front limpio sin sobreingeniería
 
@@ -113,11 +129,13 @@ Regla: lo que ya da la plataforma o una dependencia fijada no se reescribe.
 | Cliente | `hc<AppType>` de Hono | Tipos escritos a mano |
 | Validación | React Hook Form con `zodResolver(distributions[id].paramsSchema)` y `z.config(z.locales.es())` | Esquemas duplicados |
 | Tooltip sincronizado | `syncId` de Recharts | Tooltip propio |
-| Intervalo y percentil en gráfica | `ReferenceArea`, `ReferenceLine` y `ReferenceDot` de Recharts | SVG propio |
+| Intervalo y percentil en gráfica | Un segundo `Area` recortado al intervalo y `ReferenceLine` de Recharts | SVG propio |
 | Perilla | Draggable de GSAP con `snap` en α | Cálculo propio de ángulos |
 | Transformación de la curva | Un tween de un progreso de 0 a 1 que mezcla la serie vieja con la nueva | Librería de interpolación |
 | Formato | `Intl.NumberFormat("es-MX", { maximumFractionDigits: 4 })` | Librería de formato |
-| Fondo | Gradiente en CSS con los colores de feralui y grano en SVG | Copiar el código exportado, sin licencia encontrada |
+| Fondo | Color sólido y una retícula de puntos con `radial-gradient` | Imágenes de fondo |
+| Fórmulas | KaTeX cargado aparte con `import()` | MathML escrito a mano |
+| Entradas válidas | `sanitize` filtra cada tecla con dos reglas que salen del esquema | Máscaras de entrada de una librería |
 
 Atajo con límite conocido: el front importa `distributions[id].paramsSchema` desde `@calc/distributions`. El esquema vive en el mismo archivo que las fórmulas, así que su código entra al bundle aunque el front nunca lo llame. Se mide en el paso de rendimiento. Si pesa, se pide a los equipos separar el esquema en su propio archivo.
 
@@ -130,12 +148,12 @@ api.ts              cliente hc y useEvaluate
 format.ts           formato de números y etiqueta del intervalo
 motion.ts           gsap.defaults y matchMedia
 styles/tokens.css   variables
-background/StaticGradient.tsx
+formula/Formula.tsx y formulas.ts
 rail/Rail.tsx
 knob/Knob.tsx
-params/ParamsPanel.tsx
+params/ParamsPanel.tsx y sanitize.ts
 screens/PdfScreen.tsx y CdfScreen.tsx
-readings/Readings.tsx
+readings/Readings.tsx y Probability.tsx
 status/StatusLed.tsx
 ```
 
@@ -147,11 +165,9 @@ No hay encendido al cargar, línea de escaneo, rebotes, inercia ni animación de
 
 ## Estado real de la API
 
-- La normal y la exponencial devuelven 0 en `pdf` y `cdf` en `main`. Sus equipos aún no integran las fórmulas. El diseño se revisa con la uniforme y la gamma.
+- Las cuatro distribuciones ya devuelven sus valores en `main`.
 - Ninguna distribución tiene `quantile`. El percentil responde 400 hasta que los equipos lo agreguen. El control se prueba con respuestas simuladas.
 
 ## Por confirmar
 
-- Licencia del código exportado por feralui, antes de subir `StaticGradient.tsx`.
 - Plataforma de despliegue: Render, Railway o Fly.io, y si soporta Node 26 y pnpm 12.
-- Si después de ver el gradiente estático se quiere el vivo.
