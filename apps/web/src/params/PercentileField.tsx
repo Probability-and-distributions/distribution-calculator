@@ -8,10 +8,15 @@ export const hasPercentile = (id: DistributionId) => withPercentile.includes(id)
 
 const percentileSchema = evaluateRequestSchema.shape.percentile.unwrap();
 
-export function PercentileField({ onChange }: { onChange: (percentile?: number) => void }) {
+type PercentileFieldProps = {
+  onChange: (percentile?: number) => void;
+  serverError?: string | undefined;
+};
+
+export function PercentileField({ onChange, serverError }: PercentileFieldProps) {
   const [raw, setRaw] = useState("");
   const parsed = raw.trim() === "" ? undefined : percentileSchema.safeParse(Number(raw));
-  const message = parsed && !parsed.success ? parsed.error.issues[0]?.message : undefined;
+  const message = parsed && !parsed.success ? parsed.error.issues[0]?.message : serverError;
 
   return (
     <fieldset className="extra">

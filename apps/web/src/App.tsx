@@ -166,7 +166,11 @@ export function App() {
           )}
           <IntervalFields onChange={changeInterval} />
           {hasPercentile(id) && (
-            <PercentileField key={`percentile-${id}`} onChange={setPercentile} />
+            <PercentileField
+              key={`percentile-${id}`}
+              onChange={setPercentile}
+              serverError={serverErrors.percentile}
+            />
           )}
         </div>
       </aside>

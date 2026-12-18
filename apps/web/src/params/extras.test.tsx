@@ -44,6 +44,13 @@ it("el percentil acepta valores entre 0 y 100 sin los extremos", () => {
   expect(onChange).toHaveBeenCalledTimes(1);
 });
 
+it("el percentil muestra el error que manda la API", () => {
+  render(
+    <PercentileField onChange={vi.fn()} serverError="Esta distribución no ofrece percentil." />,
+  );
+  expect(screen.getByRole("alert").textContent).toBe("Esta distribución no ofrece percentil.");
+});
+
 it("el intervalo admite negativos y el percentil no, y ninguno admite letras", () => {
   render(<IntervalFields onChange={vi.fn()} />);
   render(<PercentileField onChange={vi.fn()} />);
