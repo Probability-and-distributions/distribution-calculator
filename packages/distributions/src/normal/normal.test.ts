@@ -42,6 +42,21 @@ describe("Distribución Normal", () => {
     });
   });
 
+  // Valores de referencia de scipy.stats.norm.ppf.
+  describe("Percentil", () => {
+    it("con μ 0 y σ 1, el cuantil de 0.975 es 1.959963984540054", () => {
+      expect(normal.quantile?.(0.975, { mu: 0, sigma: 1 })).toBeCloseTo(1.959963984540054, 9);
+    });
+
+    it("con μ 10 y σ 2, el cuantil de 0.95 es 13.289707253902945", () => {
+      expect(normal.quantile?.(0.95, { mu: 10, sigma: 2 })).toBeCloseTo(13.289707253902945, 9);
+    });
+
+    it("el cuantil de 0.5 es μ", () => {
+      expect(normal.quantile?.(0.5, { mu: 10, sigma: 2 })).toBeCloseTo(10, 9);
+    });
+  });
+
   describe("Conformidad con Distribution", () => {
     it("pasa con μ 0 y σ 1", () => {
       expect(conformance(normal, { mu: 0, sigma: 1 })).toEqual([]);
