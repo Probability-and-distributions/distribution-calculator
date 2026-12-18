@@ -21,6 +21,17 @@ export const normal: Distribution<NormalParams> = {
   pdf: (x, { mu, sigma }) =>
     Math.exp(-((x - mu) ** 2) / (2 * sigma ** 2)) / (sigma * Math.sqrt(2 * Math.PI)),
   cdf: (x, { mu, sigma }) => (1 + erf((x - mu) / (sigma * Math.SQRT2))) / 2,
+  quantile: (p, params) => {
+    // Bisección sobre la acumulada: 40 σ a cada lado cubren cualquier p representable.
+    // shortcut: unas 100 vueltas por llamada, usar erfinv si el percentil se pide en masa.
+    let low = params.mu - 40 * params.sigma;
+    let high = params.mu + 40 * params.sigma;
+    for (let mid = (low + high) / 2; low < mid && mid < high; mid = (low + high) / 2) {
+      if (normal.cdf(mid, params) < p) low = mid;
+      else high = mid;
+    }
+    return (low + high) / 2;
+  },
   mean: ({ mu }) => mu,
   variance: ({ sigma }) => sigma ** 2,
   defaultRange: ({ mu, sigma }) => ({ from: mu - 4 * sigma, to: mu + 4 * sigma }),
