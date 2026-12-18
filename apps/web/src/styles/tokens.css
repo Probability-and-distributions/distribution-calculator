@@ -1,0 +1,39 @@
+/* Paleta oscura. Contraste medido con check_palette en docs/diseno-web.md. */
+:root {
+  color-scheme: dark;
+
+  --bg: #0e0f12;
+  --rail: #121418;
+  --surface: #17191e;
+  --raised: #1f2228;
+  --ink: #ecedef;
+  --ink-soft: #9ba1ab;
+  --line: rgb(236 237 239 / 0.1);
+  --line-strong: rgb(236 237 239 / 0.22);
+  --accent: #8ea4d2;
+  --warm: #c9a66b;
+  --alert-ink: #e07a6e;
+
+  --font: "Switzer", "Switzer Fallback", sans-serif;
+  --text-13: 13px;
+  --text-15: 15px;
+  --text-18: 18px;
+  --text-24: 24px;
+  --text-40: 40px;
+
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+
+  --radius-panel: 28px;
+  --radius-card: 22px;
+  --radius-piece: 18px;
+  --radius-field: 10px;
+  --radius-round: 999px;
+
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}

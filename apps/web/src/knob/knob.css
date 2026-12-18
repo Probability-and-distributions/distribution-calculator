@@ -1,0 +1,57 @@
+/* Perilla plana: un aro fino y una marca. */
+.knob {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+}
+
+/* Muescas de α: una marca cada 36 grados. */
+.knob-notched::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-round);
+  background: repeating-conic-gradient(var(--ink-soft) 0deg 1.5deg, transparent 1.5deg 36deg);
+  mask: radial-gradient(circle, transparent 35px, #000 36px, #000 40px, transparent 41px);
+}
+
+.knob-ring {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-round);
+  transition: border-color 0.2s;
+}
+
+.knob-ring:hover {
+  border-color: var(--accent);
+}
+
+.knob-dial {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-round);
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  cursor: grab;
+  touch-action: none;
+}
+
+.knob-dial:active {
+  cursor: grabbing;
+}
+
+.knob-mark {
+  position: absolute;
+  top: 6px;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--accent);
+}

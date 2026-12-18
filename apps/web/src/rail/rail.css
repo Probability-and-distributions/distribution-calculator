@@ -1,0 +1,175 @@
+/* Columna oscura del panel. El ítem activo toma el color del cuerpo y se une a él. */
+.rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-24) 0 var(--space-24) var(--space-12);
+  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+  background: var(--rail);
+}
+
+.rail-item {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center start;
+  height: 64px;
+  padding-left: var(--space-4);
+  border-radius: 18px 0 0 18px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.rail-knob {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-round);
+  transition: background-color 0.2s;
+}
+
+.rail-item:hover {
+  color: var(--ink);
+}
+
+.rail-item:hover .rail-knob {
+  background: var(--raised);
+}
+
+/* El ícono se oscurece cuando el círculo ya llegó. */
+.rail-item[aria-current="page"] {
+  color: var(--bg);
+  transition-delay: 0.3s;
+}
+
+.rail-item[aria-current="page"] .rail-knob {
+  background: none;
+}
+
+/* La pestaña viaja debajo de los ítems. Toma el color del cuerpo y lleva el círculo activo. */
+.rail-tab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center start;
+  padding-left: var(--space-4);
+  border-radius: 18px 0 0 18px;
+  background: var(--surface);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.rail-tab-dot {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-round);
+  background: var(--accent);
+}
+
+/* Esquinas cóncavas arriba y abajo de la pestaña: así el riel fluye hacia el panel. */
+.rail-tab::before,
+.rail-tab::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.rail-tab::before {
+  bottom: 100%;
+  background: radial-gradient(circle at 0 0, transparent 17.5px, var(--surface) 18px);
+}
+
+.rail-tab::after {
+  top: 100%;
+  background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--surface) 18px);
+}
+
+.rail-name {
+  position: absolute;
+  z-index: 3;
+  left: calc(100% + var(--space-12));
+  padding: var(--space-4) var(--space-12);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-field);
+  color: var(--ink);
+  font-size: var(--text-13);
+  white-space: nowrap;
+  background: var(--raised);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.rail-item:hover .rail-name,
+.rail-item:focus-visible .rail-name {
+  opacity: 1;
+}
+
+.rail-item:focus-visible {
+  box-shadow: none;
+}
+
+.rail-item:focus-visible .rail-knob {
+  box-shadow: var(--focus);
+}
+
+/* Tableta: el riel es la fila de arriba y la pestaña baja hacia el panel. */
+@media (max-width: 1279px) {
+  .rail {
+    flex-direction: row;
+    padding: var(--space-12) var(--space-12) 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  }
+
+  .rail-item {
+    place-items: center;
+    width: 72px;
+    height: 60px;
+    padding: 0;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .rail-tab {
+    place-items: center;
+    padding: 0;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .rail-tab::before,
+  .rail-tab::after,
+  .rail-name {
+    display: none;
+  }
+}
+
+/* Móvil: barra fija abajo con las cuatro siluetas. */
+@media (max-width: 767px) {
+  .rail {
+    position: fixed;
+    z-index: 10;
+    bottom: var(--space-16);
+    left: 50%;
+    gap: var(--space-4);
+    padding: var(--space-8);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-round);
+    transform: translateX(-50%);
+  }
+
+  .rail-item {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-round);
+  }
+
+  .rail-tab {
+    border-radius: var(--radius-round);
+    background: none;
+  }
+}

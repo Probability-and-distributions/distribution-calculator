@@ -1,0 +1,70 @@
+/* Respaldo con las métricas de Switzer para que el cambio de fuente no mueva el layout. */
+@font-face {
+  font-family: "Switzer Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 100.5%;
+  ascent-override: 97.5%;
+  descent-override: 24.9%;
+  line-gap-override: 9%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--text-15);
+  font-weight: 400;
+  line-height: 1.5;
+  /* Papel milimétrico muy tenue: el fondo de una hoja de cálculo a mano. */
+  background:
+    radial-gradient(circle, rgb(236 237 239 / 0.07) 1px, transparent 1.5px) 0 0 / 24px 24px,
+    var(--bg);
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+input,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

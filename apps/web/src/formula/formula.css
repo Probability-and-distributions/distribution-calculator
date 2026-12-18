@@ -1,0 +1,10 @@
+/* Reserva una línea mientras llega KaTeX, para que nada salte. */
+.formula {
+  display: inline-block;
+  min-height: 1.6em;
+  color: var(--ink);
+}
+
+.formula .katex {
+  font-size: 1.08em;
+}

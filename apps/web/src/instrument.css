@@ -1,0 +1,153 @@
+/* Escritorio: el panel con el riel a la izquierda y el tablero de tarjetas a la derecha. */
+.page {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: var(--space-24);
+  align-content: start;
+  min-height: 100dvh;
+  padding: var(--space-24);
+}
+
+/* El riel y los filtros son una sola pieza: el ítem activo es una pestaña del panel. */
+.panel {
+  position: sticky;
+  top: var(--space-24);
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  height: calc(100dvh - var(--space-48));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  min-width: 0;
+  padding: var(--space-32) var(--space-24) var(--space-24);
+  overflow-y: auto;
+}
+
+.panel-title {
+  font-size: var(--text-40);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.panel-support {
+  margin-top: var(--space-8);
+  color: var(--ink-soft);
+  font-size: var(--text-13);
+}
+
+/* Tablero: la densidad manda, la acumulada la sigue y abajo los estadísticos. */
+.board {
+  display: grid;
+  grid-template-rows: minmax(300px, 1.5fr) minmax(220px, 1fr) auto;
+  gap: var(--space-24);
+  min-width: 0;
+  min-height: calc(100dvh - var(--space-48));
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-24) var(--space-24) var(--space-16) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-8) var(--space-24);
+  padding-left: var(--space-8);
+}
+
+.card-title {
+  font-size: var(--text-18);
+  font-weight: 600;
+}
+
+.card-formula {
+  color: var(--ink-soft);
+}
+
+/* La densidad deja espacio abajo para la pieza que cruza su borde. */
+.card-pdf {
+  padding-bottom: 80px;
+}
+
+/* Tableta: el panel arriba, a todo el ancho, y el riel como fila. */
+@media (max-width: 1279px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    height: auto;
+  }
+
+  .panel-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    align-items: start;
+    overflow: visible;
+  }
+
+  .panel-head {
+    grid-column: 1 / -1;
+  }
+
+  .board {
+    min-height: 0;
+    grid-template-rows: 400px 260px auto;
+  }
+}
+
+/* Móvil: un flujo y el riel abajo, al alcance del pulgar. */
+@media (max-width: 767px) {
+  .page {
+    gap: var(--space-16);
+    padding: var(--space-12) var(--space-12) 112px;
+  }
+
+  .panel-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-24) var(--space-16);
+  }
+
+  .panel-title {
+    font-size: 32px;
+  }
+
+  .board {
+    gap: var(--space-16);
+    grid-template-rows: auto 240px auto;
+  }
+
+  .card {
+    padding: var(--space-16) var(--space-12) var(--space-12) var(--space-4);
+  }
+
+  .card-pdf {
+    padding-bottom: var(--space-12);
+  }
+
+  .card-pdf .screen {
+    flex: none;
+    height: 260px;
+  }
+}
