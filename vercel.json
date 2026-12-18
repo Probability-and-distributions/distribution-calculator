@@ -1,10 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
   "installCommand": "pnpm install",
-  "buildCommand": "pnpm --filter @calc/web build",
-  "outputDirectory": "apps/web/dist",
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" },
-    { "source": "/(docs|openapi.json|health)", "destination": "/api" }
-  ]
+  "buildCommand": "node scripts/build-vercel.mjs"
 }
