@@ -121,6 +121,17 @@ describe("Distribución Exponencial", () => {
     });
   });
 
+  // Valores de referencia de scipy.stats.expon.ppf.
+  describe("Percentil", () => {
+    it("con lambda 2, el cuantil de 0.5 es 0.34657359027997264", () => {
+      expect(exponential.quantile?.(0.5, { lambda: 2 })).toBeCloseTo(0.34657359027997264, 9);
+    });
+
+    it("con lambda 1, el cuantil de 0.95 es 2.995732273553991", () => {
+      expect(exponential.quantile?.(0.95, { lambda: 1 })).toBeCloseTo(2.995732273553991, 9);
+    });
+  });
+
   describe("Conformidad con Distribution", () => {
     it("debe pasar las pruebas de conformidad", () => {
       expect(conformance(exponential, { lambda: 2 })).toEqual([]);

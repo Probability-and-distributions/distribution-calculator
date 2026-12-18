@@ -18,6 +18,8 @@ export const exponential: Distribution<ExponentialParams> = {
   paramsSchema,
   pdf: (x, { lambda }) => (x < 0 ? 0 : lambda * Math.exp(-lambda * x)),
   cdf: (x, { lambda }) => (x < 0 ? 0 : 1 - Math.exp(-lambda * x)),
+  // Inversa de 1 - e^(-λx). log1p conserva precisión con p pequeño.
+  quantile: (p, { lambda }) => -Math.log1p(-p) / lambda,
   mean: ({ lambda }) => 1 / lambda,
   variance: ({ lambda }) => 1 / lambda ** 2,
   defaultRange: ({ lambda }) => ({ from: 0, to: 6 / lambda }),
